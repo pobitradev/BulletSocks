@@ -128,7 +128,10 @@ public class Utility {
         }
 
         if (profile.isPerApp()) {
-            i.putExtra(INTENT_APP_BYPASS, profile.isBypassApp())
+            // Mod: per-app always uses bypass semantics -- apps picked in
+            // "Apps without proxy" are excluded from the VPN, everything
+            // else goes through the proxy. There is no whitelist mode.
+            i.putExtra(INTENT_APP_BYPASS, true)
                     .putExtra(INTENT_APP_LIST, profile.getAppList().split("\n"));
         }
 

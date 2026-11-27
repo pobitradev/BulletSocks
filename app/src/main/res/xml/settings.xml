@@ -8,6 +8,12 @@
     <PreferenceCategory
         android:title="@string/connection">
 
+        <Preference
+            android:key="paste_proxy"
+            android:layout="@layout/paste_button"
+            android:title="@string/paste_proxy"
+            android:summary="@string/paste_proxy_sum"/>
+
         <EditTextPreference
             android:key="server_ip"
             android:title="@string/server_ip"
@@ -88,16 +94,9 @@
             android:key="adv_per_app"
             android:title="@string/adv_per_app"/>
 
-        <CheckBoxPreference
-            android:key="adv_app_bypass"
-            android:title="@string/adv_app_bypass"
-            android:summary="@string/adv_app_bypass_sum"
-            android:dependency="adv_per_app"/>
-
-        <EditTextPreference
-            android:key="adv_app_list"
-            android:title="@string/adv_app_list"
-            android:summary="@string/adv_app_list_sum"
+        <Preference
+            android:key="adv_app_picker"
+            android:title="@string/adv_app_picker"
             android:dependency="adv_per_app"/>
 
     </PreferenceCategory>

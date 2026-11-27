@@ -7,6 +7,10 @@
     <string name="prof_default">Default</string>
 
     <string name="connection">Connection</string>
+    <string name="paste_proxy">📋 Paste proxy from clipboard</string>
+    <string name="paste_proxy_sum">One tap fills server, port and login from a copied proxy — even inside a longer message (host:port, host:port:user:pass, user:pass@host:port, socks5://…)</string>
+    <string name="paste_ok">Proxy set: %1$s:%2$d</string>
+    <string name="paste_fail">No proxy found in clipboard</string>
     <string name="server_ip">Server IP</string>
     <string name="server_port">Server Port</string>
     <string name="ipv6_proxy">IPv6</string>
@@ -28,10 +32,16 @@
     <string name="adv_dns_port">DNS Port (TCP)</string>
     <string name="adv_auto_connect">Connect on Boot</string>
     <string name="adv_per_app">Per-app Proxy</string>
-    <string name="adv_app_bypass">Bypass Mode</string>
-    <string name="adv_app_bypass_sum">Enable this option to bypass selected apps instead of proxying them</string>
-    <string name="adv_app_list">App List</string>
-    <string name="adv_app_list_sum">Enter one app\'s package name in one line. See Settings -> Apps for package names of apps.</string>
+    <string name="adv_app_picker">Apps without proxy</string>
+    <string name="adv_app_picker_sum">Selected: %1$d — these apps connect directly, without the proxy</string>
+    <string name="app_picker_note">Selected apps bypass the proxy and connect directly. Everything else goes through the proxy.</string>
+
+    <string name="app_search_hint">Search apps</string>
+    <string name="scan_qr">Scan QR</string>
+    <string name="qr_scan_hint">Point the camera at a proxy QR code</string>
+    <string name="qr_not_proxy">This QR is not a proxy SocksDroid can use</string>
+    <string name="qr_perm_denied">Camera permission is needed to scan a QR code</string>
+    <string name="qr_camera_error">Could not open the camera</string>
 
     <string name="prof_add">Add Profile</string>
     <string name="prof_del">Delete Profile</string>

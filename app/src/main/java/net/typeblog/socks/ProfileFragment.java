@@ -2,7 +2,9 @@ package net.typeblog.socks;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.ClipboardManager;
 import android.content.ComponentName;
+import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
 import android.net.VpnService;
@@ -25,6 +27,7 @@ import android.widget.Toast;
 
 import net.typeblog.socks.util.Profile;
 import net.typeblog.socks.util.ProfileManager;
+import net.typeblog.socks.util.ProxyParser;
 import net.typeblog.socks.util.Utility;
 
 import java.util.Locale;
@@ -71,8 +74,9 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
 
     private ListPreference mPrefProfile, mPrefRoutes;
     private EditTextPreference mPrefServer, mPrefPort, mPrefUsername, mPrefPassword,
-            mPrefDns, mPrefDnsPort, mPrefAppList, mPrefUDPGW;
-    private CheckBoxPreference mPrefUserpw, mPrefPerApp, mPrefAppBypass, mPrefIPv6, mPrefUDP, mPrefAuto;
+            mPrefDns, mPrefDnsPort, mPrefUDPGW;
+    private CheckBoxPreference mPrefUserpw, mPrefPerApp, mPrefIPv6, mPrefUDP, mPrefAuto;
+    private Preference mPrefPaste, mPrefAppPicker;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -96,10 +100,15 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
         checkState();
     }
 
+    private static final int REQ_SCAN_QR = 7;
+
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         int id = item.getItemId();
-        if (id == R.id.prof_add) {
+        if (id == R.id.scan_qr) {
+            startActivityForResult(new Intent(getActivity(), QrScanActivity.class), REQ_SCAN_QR);
+            return true;
+        } else if (id == R.id.prof_add) {
             addProfile();
             return true;
         } else if (id == R.id.prof_del) {
@@ -112,8 +121,22 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
 
     @Override
     public boolean onPreferenceClick(Preference p) {
-        // TODO: Implement this method
+        if (p == mPrefPaste) {
+            pasteProxy();
+            return true;
+        } else if (p == mPrefAppPicker) {
+            Intent i = new Intent(getActivity(), AppPickerActivity.class);
+            i.putExtra(AppPickerActivity.EXTRA_PROFILE, mProfile.getName());
+            startActivity(i);
+            return true;
+        }
         return false;
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        updateAppPickerSummary();
     }
 
     @Override
@@ -164,12 +187,6 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
         } else if (p == mPrefPerApp) {
             mProfile.setIsPerApp(Boolean.parseBoolean(newValue.toString()));
             return true;
-        } else if (p == mPrefAppBypass) {
-            mProfile.setIsBypassApp(Boolean.parseBoolean(newValue.toString()));
-            return true;
-        } else if (p == mPrefAppList) {
-            mProfile.setAppList(newValue.toString());
-            return true;
         } else if (p == mPrefIPv6) {
             mProfile.setHasIPv6(Boolean.parseBoolean(newValue.toString()));
             return true;
@@ -201,6 +218,19 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
     public void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
 
+        if (requestCode == REQ_SCAN_QR) {
+            if (resultCode == Activity.RESULT_OK && data != null) {
+                String host = data.getStringExtra(QrScanActivity.EXTRA_HOST);
+                int port = data.getIntExtra(QrScanActivity.EXTRA_PORT, 0);
+                if (host != null && port > 0) {
+                    applyProxyFields(host, port,
+                            data.getStringExtra(QrScanActivity.EXTRA_USERNAME),
+                            data.getStringExtra(QrScanActivity.EXTRA_PASSWORD));
+                }
+            }
+            return;
+        }
+
         if (resultCode == Activity.RESULT_OK) {
             Utility.startVpn(getActivity(), mProfile);
             checkState();
@@ -218,8 +248,8 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
         mPrefDns = (EditTextPreference) findPreference(PREF_ADV_DNS);
         mPrefDnsPort = (EditTextPreference) findPreference(PREF_ADV_DNS_PORT);
         mPrefPerApp = (CheckBoxPreference) findPreference(PREF_ADV_PER_APP);
-        mPrefAppBypass = (CheckBoxPreference) findPreference(PREF_ADV_APP_BYPASS);
-        mPrefAppList = (EditTextPreference) findPreference(PREF_ADV_APP_LIST);
+        mPrefPaste = findPreference(PREF_PASTE_PROXY);
+        mPrefAppPicker = findPreference(PREF_ADV_APP_PICKER);
         mPrefIPv6 = (CheckBoxPreference) findPreference(PREF_IPV6_PROXY);
         mPrefUDP = (CheckBoxPreference) findPreference(PREF_UDP_PROXY);
         mPrefUDPGW = (EditTextPreference) findPreference(PREF_UDP_GW);
@@ -235,8 +265,8 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
         mPrefDns.setOnPreferenceChangeListener(this);
         mPrefDnsPort.setOnPreferenceChangeListener(this);
         mPrefPerApp.setOnPreferenceChangeListener(this);
-        mPrefAppBypass.setOnPreferenceChangeListener(this);
-        mPrefAppList.setOnPreferenceChangeListener(this);
+        mPrefPaste.setOnPreferenceClickListener(this);
+        mPrefAppPicker.setOnPreferenceClickListener(this);
         mPrefIPv6.setOnPreferenceChangeListener(this);
         mPrefUDP.setOnPreferenceChangeListener(this);
         mPrefUDPGW.setOnPreferenceChangeListener(this);
@@ -256,7 +286,6 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
 
         mPrefUserpw.setChecked(mProfile.isUserPw());
         mPrefPerApp.setChecked(mProfile.isPerApp());
-        mPrefAppBypass.setChecked(mProfile.isBypassApp());
         mPrefIPv6.setChecked(mProfile.hasIPv6());
         mPrefUDP.setChecked(mProfile.hasUDP());
         mPrefAuto.setChecked(mProfile.autoConnect());
@@ -270,7 +299,69 @@ public class ProfileFragment extends PreferenceFragment implements Preference.On
         mPrefUDPGW.setText(mProfile.getUDPGW());
         resetText(mPrefServer, mPrefPort, mPrefUsername, mPrefPassword, mPrefDns, mPrefDnsPort, mPrefUDPGW);
 
-        mPrefAppList.setText(mProfile.getAppList());
+        updateAppPickerSummary();
+    }
+
+    private void updateAppPickerSummary() {
+        if (mPrefAppPicker == null || mProfile == null) {
+            return;
+        }
+
+        int n = 0;
+        String list = mProfile.getAppList();
+        if (list != null) {
+            for (String s : list.split("\n")) {
+                if (!s.trim().isEmpty()) {
+                    n++;
+                }
+            }
+        }
+        mPrefAppPicker.setSummary(getString(R.string.adv_app_picker_sum, n));
+    }
+
+    private void pasteProxy() {
+        String text = null;
+        ClipboardManager cm = (ClipboardManager) getActivity().getSystemService(Context.CLIPBOARD_SERVICE);
+        if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null
+                && cm.getPrimaryClip().getItemCount() > 0) {
+            CharSequence cs = cm.getPrimaryClip().getItemAt(0).getText();
+            if (cs != null) {
+                text = cs.toString();
+            }
+        }
+
+        ProxyParser.Result r = ProxyParser.parse(text);
+        if (r == null) {
+            Toast.makeText(getActivity(), R.string.paste_fail, Toast.LENGTH_LONG).show();
+            return;
+        }
+
+        applyProxyFields(r.host, r.port,
+                r.hasAuth() ? r.username : null,
+                r.hasAuth() ? r.password : null);
+    }
+
+    /**
+     * The single apply path shared by clipboard paste and QR scan:
+     * writes the fields, refreshes the screen, toasts host:port only
+     * (never the password). A null username means the source string
+     * carried no auth, so stale credentials must not stay enabled.
+     */
+    private void applyProxyFields(String host, int port, String username, String password) {
+        mProfile.setServer(host);
+        mProfile.setPort(port);
+        if (username != null && !username.isEmpty()) {
+            mProfile.setIsUserpw(true);
+            mProfile.setUsername(username);
+            mProfile.setPassword(password != null ? password : "");
+        } else {
+            mProfile.setIsUserpw(false);
+        }
+        reload();
+
+        Toast.makeText(getActivity(),
+                getString(R.string.paste_ok, host, port),
+                Toast.LENGTH_SHORT).show();
     }
 
     private void resetList(ListPreference... pref) {

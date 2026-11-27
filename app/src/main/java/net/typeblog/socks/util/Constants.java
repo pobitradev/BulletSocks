@@ -37,5 +37,7 @@ public class Constants
             PREF_ADV_PER_APP = "adv_per_app",
             PREF_ADV_APP_BYPASS = "adv_app_bypass",
             PREF_ADV_APP_LIST = "adv_app_list",
+            PREF_PASTE_PROXY = "paste_proxy",
+            PREF_ADV_APP_PICKER = "adv_app_picker",
             PREF_ADV_AUTO_CONNECT = "adv_auto_connect";
 }
