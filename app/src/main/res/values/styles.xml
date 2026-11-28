@@ -1,8 +1,87 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- BulletSocks identity: deep-navy dark surfaces (#04091A / #071530),
+         blue brand (#2E7CF6), vivid-blue CTA/accent (#2E7CF6).
+         Presentation only — this file changes no behaviour. -->
     <style name="AppTheme" parent="@android:style/Theme.Material">
-        <item name="android:colorPrimary">#5C6BC0</item>
-        <item name="android:colorPrimaryDark">#3949AB</item>
-        <item name="android:colorAccent">#FFC107</item>
+        <item name="android:colorPrimary">@color/pp_surface</item>
+        <item name="android:colorPrimaryDark">@color/pp_bg</item>
+        <item name="android:statusBarColor">@color/pp_bg</item>
+        <item name="android:navigationBarColor">@color/pp_bg</item>
+        <item name="android:colorAccent">@color/pp_cta</item>
+        <item name="android:colorBackground">@color/pp_bg</item>
+        <item name="android:windowBackground">@color/pp_bg</item>
+        <item name="android:textColorPrimary">@color/pp_text</item>
+        <item name="android:textColorSecondary">@color/pp_text_secondary</item>
+        <item name="android:textColorHint">@color/pp_muted</item>
+        <item name="android:textColorLink">@color/pp_brand_text</item>
+        <item name="android:textColorHighlight">@color/pp_cta_glow</item>
+        <item name="android:colorControlNormal">@color/pp_text_secondary</item>
+        <item name="android:colorControlActivated">@color/pp_cta</item>
+        <item name="android:colorControlHighlight">@color/pp_cta_glow</item>
+        <item name="android:listDivider">@drawable/pp_divider</item>
+        <item name="android:alertDialogTheme">@style/PpDialogTheme</item>
+    </style>
+
+    <!-- Dialogs (profile add/delete, edit-text and list preferences) get the
+         same deep-navy card surface and vivid-blue accent. -->
+    <style name="PpDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:colorAccent">@color/pp_cta</item>
+        <item name="android:colorBackground">@color/pp_surface</item>
+        <item name="android:windowBackground">@drawable/pp_dialog_bg</item>
+        <item name="android:textColorPrimary">@color/pp_text</item>
+        <item name="android:textColorSecondary">@color/pp_text_secondary</item>
+        <item name="android:textColorHint">@color/pp_muted</item>
+        <item name="android:textColorHighlight">@color/pp_cta_glow</item>
+        <item name="android:colorControlNormal">@color/pp_text_secondary</item>
+        <item name="android:colorControlActivated">@color/pp_cta</item>
+        <item name="android:colorControlHighlight">@color/pp_cta_glow</item>
+    </style>
+
+    <!-- Shadowrocket-style grouped-list section header (custom settings UI):
+         small, uppercase, letter-spaced, muted, inset with the card text. -->
+    <style name="PpSectionHeader">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:layout_marginTop">24dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/pp_muted</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Hairline separator between rows of a glass card, inset to the
+         title start exactly like iOS grouped lists. -->
+    <style name="PpRowSeparator">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">1dp</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:background">@color/pp_line</item>
+    </style>
+
+    <!-- Home hero-card detail grid (mod7): tiny uppercase label over a
+         readable value, same type rhythm as the section headers. -->
+    <style name="PpDetailLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:letterSpacing">0.12</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">@color/pp_muted</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="PpDetailValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/pp_text</item>
+        <item name="android:textSize">14sp</item>
     </style>
 </resources>

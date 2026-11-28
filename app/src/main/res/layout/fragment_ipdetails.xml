@@ -1,0 +1,194 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IP Details tab (mod8): a fully native screen — an IP field prefilled
+     with the current profile's server, a Check button, and a results area
+     rendered in the same glass grammar as Home/Settings. Data comes from
+     the ProxyPulse /api/check bare-IP lookup (Scamalytics-backed
+     server-side; no API key ships in the app). No WebView anywhere. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_glow"
+    android:fillViewport="true"
+    android:fadingEdge="none"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="28dp">
+
+        <TextView
+            style="@style/PpSectionHeader"
+            android:layout_marginTop="4dp"
+            android:text="@string/tab_ip_details" />
+
+        <!-- Input card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/glass_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                style="@style/PpDetailLabel"
+                android:text="@string/ipd_ip_label" />
+
+            <EditText
+                android:id="@+id/ipd_input"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:background="@drawable/pp_input_bg"
+                android:hint="@string/ipd_ip_hint"
+                android:inputType="textUri"
+                android:padding="12dp"
+                android:singleLine="true"
+                android:textColor="@color/pp_text"
+                android:textColorHint="@color/pp_muted"
+                android:textSize="16sp" />
+
+            <TextView
+                android:id="@+id/ipd_check_btn"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:background="@drawable/paste_button_bg"
+                android:gravity="center"
+                android:padding="13dp"
+                android:text="@string/ipd_check"
+                android:textColor="@color/pp_cta_ink"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Loading -->
+        <LinearLayout
+            android:id="@+id/ipd_loading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:indeterminateTint="@color/pp_cta" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:text="@string/ipd_checking"
+                android:textColor="@color/pp_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Error -->
+        <TextView
+            android:id="@+id/ipd_error"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/glass_card"
+            android:padding="16dp"
+            android:textColor="@color/pp_red"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <!-- Result card (rows are built by IpDetailsFragment from the
+             fields the API actually returned) -->
+        <LinearLayout
+            android:id="@+id/ipd_result_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/glass_card"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/PpDetailLabel"
+                        android:text="@string/ipd_fraud_score" />
+
+                    <TextView
+                        android:id="@+id/ipd_score_src"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textColor="@color/pp_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/ipd_score"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textSize="44sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/ipd_score_risk"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="14dp"
+                android:background="@color/pp_line" />
+
+            <LinearLayout
+                android:id="@+id/ipd_rows"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <TextView
+                android:id="@+id/ipd_copy_all"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/glass_btn"
+                android:gravity="center"
+                android:padding="12dp"
+                android:text="@string/ipd_copy_all"
+                android:textColor="@color/pp_text"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:text="@string/ipd_note"
+            android:textColor="@color/pp_muted"
+            android:textSize="11sp" />
+    </LinearLayout>
+</ScrollView>

@@ -1,6 +1,8 @@
 package net.typeblog.socks;
 
 import android.Manifest;
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -8,6 +10,8 @@ import android.hardware.Camera;
 import android.os.Bundle;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
+import android.view.View;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.Toast;
 
 import com.google.zxing.BarcodeFormat;
@@ -28,7 +32,7 @@ import java.util.Map;
  * Minimal QR scanner (framework Camera API + ZXing core, no other deps).
  * A decoded code is fed through ProxyParser.parseQr(); only codes that
  * resolve to a usable SOCKS/HTTP proxy are accepted. The parsed fields
- * are returned to ProfileFragment, which applies them through exactly
+ * are returned to SettingsFragment, which applies them through exactly
  * the same path as the clipboard paste button.
  */
 public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
@@ -42,6 +46,8 @@ public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
     private static final long REJECT_SUPPRESS_MS = 3000;
 
     private SurfaceView mPreview;
+    private View mSweep;
+    private ObjectAnimator mSweepAnim;
     private Camera mCamera;
     private MultiFormatReader mReader;
     private boolean mPermissionGranted;
@@ -107,6 +113,7 @@ public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
 
         mPreview = findViewById(R.id.qr_preview);
         mPreview.getHolder().addCallback(this);
+        mSweep = findViewById(R.id.qr_sweep);
 
         if (checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
             mPermissionGranted = true;
@@ -194,9 +201,47 @@ public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        startSweep();
+    }
+
+    @Override
     protected void onPause() {
+        stopSweep();
         super.onPause();
         releaseCamera();
+    }
+
+    /** Sweep beam travelling the viewfinder height, back and forth. */
+    private void startSweep() {
+        if (mSweep == null) {
+            return;
+        }
+        mSweep.post(() -> {
+            View parent = (View) mSweep.getParent();
+            if (parent == null) {
+                return;
+            }
+            float travel = parent.getHeight() - mSweep.getHeight();
+            if (travel <= 0) {
+                return;
+            }
+            stopSweep();
+            mSweepAnim = ObjectAnimator.ofFloat(mSweep, "translationY", 0f, travel);
+            mSweepAnim.setDuration(1800);
+            mSweepAnim.setRepeatCount(ValueAnimator.INFINITE);
+            mSweepAnim.setRepeatMode(ValueAnimator.REVERSE);
+            mSweepAnim.setInterpolator(new AccelerateDecelerateInterpolator());
+            mSweepAnim.start();
+        });
+    }
+
+    private void stopSweep() {
+        if (mSweepAnim != null) {
+            mSweepAnim.cancel();
+            mSweepAnim = null;
+        }
     }
 
     private void releaseCamera() {

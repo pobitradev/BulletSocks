@@ -1,0 +1,479 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_glow"
+    android:fadingEdge="none"
+    android:fillViewport="true"
+    android:overScrollMode="never"
+    android:scrollbars="none">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="26dp">
+
+        <!-- Header: the one brand line (mod9) — logo + wordmark left,
+             Restart (power) and QR glass buttons right. The Home tab's
+             action bar is hidden entirely (mod10), so this header is
+             the fixed top element and the brand never appears twice. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:layout_width="38dp"
+                android:layout_height="38dp"
+                android:src="@drawable/ic_v_logo"
+                android:contentDescription="@string/app_name" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:text="Bullet"
+                android:textColor="@color/pp_text"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="Socks"
+                android:textColor="@color/pp_cta"
+                android:textSize="22sp"
+                android:textStyle="bold" />
+
+            <ImageButton
+                android:id="@+id/btn_header_restart"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:layout_marginEnd="10dp"
+                android:background="@drawable/glass_circle"
+                android:contentDescription="@string/restart_app"
+                android:padding="11dp"
+                android:src="@drawable/ic_v_restart" />
+
+            <ImageButton
+                android:id="@+id/btn_header_qr"
+                android:layout_width="46dp"
+                android:layout_height="46dp"
+                android:background="@drawable/glass_circle"
+                android:contentDescription="@string/scan_qr"
+                android:padding="11dp"
+                android:src="@drawable/ic_v_qr" />
+        </LinearLayout>
+
+        <!-- Connect (mod9: moved up, directly under the header, with its
+             status text travelling with it; button modestly smaller,
+             136dp -> 116dp, still the dominant element). -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <ImageButton
+                android:id="@+id/btn_connect"
+                android:layout_width="116dp"
+                android:layout_height="116dp"
+                android:background="@drawable/connect_bg"
+                android:contentDescription="@string/switch_main"
+                android:padding="28dp"
+                android:src="@drawable/power_icon" />
+
+            <TextView
+                android:id="@+id/home_status"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/home_not_connected"
+                android:textColor="@color/pp_text"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/home_timer"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/pp_state_on"
+                android:textSize="16sp"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/home_status_sub"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:text="@string/home_tap_connect"
+                android:textColor="@color/pp_muted"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Hero card: current proxy, rich details (mod9: below the
+             connect button). Tapping opens the proxy editor (server /
+             port / auth) — editing lives here on the front; route is
+             shown as a read-only detail because the Route option itself
+             lives in Settings (one home per option). -->
+        <LinearLayout
+            android:id="@+id/hero_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/glass_card"
+            android:orientation="vertical"
+            android:padding="16dp">
+
+            <TextView
+                android:id="@+id/home_profile_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="@color/pp_brand_text"
+                android:textSize="13sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <View
+                    android:id="@+id/status_dot"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:background="@drawable/dot_off" />
+
+                <TextView
+                    android:id="@+id/home_server"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:textColor="@color/pp_text"
+                    android:textSize="19sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_v_chevron"
+                    android:contentDescription="@string/home_edit_proxy" />
+            </LinearLayout>
+
+            <!-- Details grid: every value is read live from the current
+                 Profile — protocol, auth, UDP, route, bypass count. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/PpDetailLabel"
+                            android:text="@string/home_det_protocol" />
+
+                        <TextView
+                            style="@style/PpDetailValue"
+                            android:text="SOCKS5" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/PpDetailLabel"
+                            android:text="@string/home_det_auth" />
+
+                        <TextView
+                            android:id="@+id/det_auth"
+                            style="@style/PpDetailValue" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/PpDetailLabel"
+                            android:text="@string/home_det_udp" />
+
+                        <TextView
+                            android:id="@+id/det_udp"
+                            style="@style/PpDetailValue" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/PpDetailLabel"
+                            android:text="@string/adv_route" />
+
+                        <TextView
+                            android:id="@+id/det_route"
+                            style="@style/PpDetailValue" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            style="@style/PpDetailLabel"
+                            android:text="@string/home_det_bypass" />
+
+                        <TextView
+                            android:id="@+id/det_apps"
+                            style="@style/PpDetailValue" />
+                    </LinearLayout>
+
+                    <View
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Quick actions -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/btn_paste"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:background="@drawable/glass_btn"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_v_paste"
+                    android:contentDescription="@string/home_paste" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/home_paste"
+                    android:textColor="@color/pp_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/btn_scan"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:background="@drawable/glass_btn"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:padding="12dp">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/ic_v_qr"
+                    android:contentDescription="@string/scan_qr" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/scan_qr"
+                    android:textColor="@color/pp_text"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Quick toggle (mod7; mod9 order; mod10: Connect on Boot moved
+             to Settings -> General, so this card holds only Per-app
+             Proxy and stays slim). Wired to the same Profile key
+             Settings would use. Per-app here also gates the
+             Apps-without-proxy row in the card below. -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/glass_card"
+            android:clipToOutline="true"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="52dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/adv_per_app"
+                    android:textColor="@color/pp_text"
+                    android:textSize="16sp" />
+
+                <Switch
+                    android:id="@+id/sw_perapp_home"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:showText="false"
+                    android:switchMinWidth="52dp"
+                    android:thumb="@drawable/pp_switch_thumb"
+                    android:track="@drawable/pp_switch_track" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Profiles + shortcuts card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/glass_card"
+            android:orientation="vertical"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp">
+
+            <LinearLayout
+                android:id="@+id/profile_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginStart="68dp"
+                android:background="#14EAF2FF" />
+
+            <LinearLayout
+                android:id="@+id/row_apps"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="11dp"
+                android:paddingBottom="11dp">
+
+                <ImageView
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="@drawable/badge_bg"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_v_apps"
+                    android:contentDescription="@string/adv_app_picker" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/adv_app_picker"
+                        android:textColor="@color/pp_text"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/home_apps_sub"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="@string/home_apps_sub"
+                        android:textColor="@color/pp_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <ImageView
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
+                    android:src="@drawable/ic_v_chevron"
+                    android:contentDescription="@string/adv_app_picker" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Flexible spacer: on tall screens the motto rests at the
+             bottom instead of everything crowding the top (mod6). -->
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:gravity="center"
+            android:letterSpacing="0.18"
+            android:text="@string/home_motto"
+            android:textAllCaps="true"
+            android:textColor="@color/pp_muted"
+            android:textSize="10sp" />
+    </LinearLayout>
+</ScrollView>

@@ -1,18 +1,24 @@
-> ## Fork maintained by Pobitradev1
+> ## BulletSocks — maintained by Pobitradev1
 >
-> This is a fork of [SocksDroid by bndeff](https://github.com/bndeff/socksdroid), published publicly so anyone can check the code and use the app.
+> **Lossless security. Minimal design.**
 >
-> **Modifications in this fork (on top of upstream SocksDroid 1.0.4):**
+> BulletSocks is a fork of [SocksDroid by bndeff](https://github.com/bndeff/socksdroid) (itself based on SocksDroid by PeterCxy), published publicly so anyone can check the code and use the app. The VPN core — `SocksVpnService`, DNS handling and routing — is upstream SocksDroid 1.0.4, byte-for-byte untouched: all traffic, DNS lookups included, goes through your SOCKS5 proxy.
 >
-> 1. **One-tap Paste proxy from clipboard** — a styled Paste button at the top of the profile screen auto-fills server / port / username / password, and extracts a proxy even from messy pasted text (e.g. a forwarded message).
-> 2. **"Apps without proxy" picker** — a real installed-app list with search, replacing the hand-typed blacklist/whitelist fields; selected apps bypass the proxy.
-> 3. **QR code scanner** — a "Scan QR" action at the top-right of the profile screen; scan a Shadowrocket QR or any proxy QR code and the proxy is filled in automatically.
+> **What BulletSocks adds (version 1.0):**
 >
-> Everything else is upstream SocksDroid 1.0.4. Licensed under GPLv3 (see `LICENSE`) — full credit to the original project and its authors.
+> - **Liquid-glass interface** — a deep-blue glass home screen with a big connect button (red glow when disconnected, green when connected), a rich proxy card (tap to edit), and bottom tabs: Home / Profiles / IP Details / Settings. Every action lives in exactly one place.
+> - **One-tap Paste proxy** — paste a proxy string (even extracted from messy forwarded text) and server / port / username / password fill in automatically.
+> - **QR code scanner** — scan a Shadowrocket QR or any proxy QR code and the proxy is imported for you.
+> - **"Apps without proxy" picker** — a searchable installed-app list; selected apps bypass the proxy.
+> - **IP Details tab** — checks your current proxy through the [ProxyPulse](https://proxypulse-alpha.vercel.app) backend and shows the real exit IP with its fraud score, location and ISP.
+> - **Restart button** — one tap in the header stops the VPN and relaunches the app fresh.
+> - **Profiles tab** — Shadowrocket-style profile list with quick switching.
 >
-> **Modified build:** `socksdroid-mod-v2.apk` (version 1.0.4-mod2, debug-signed), attached to the `v1.0.4-mod2` release. Install note: uninstall the original SocksDroid first — this build has a different signature. (mod2 installs over mod1; they share a signature.)
+> Licensed under GPLv3 (see `LICENSE`) — full credit to the original project and its authors.
 >
-> **Building from source:** two binary inputs are not stored in git. `build-manual.sh` fetches the ZXing core jar (`app/libs/core-3.5.3.jar`, Apache-2.0, used for QR decoding) from Maven Central with a pinned SHA-256, and regenerates the Scan QR menu icons with `tools/gen_qr_icon.py` (python3 + Pillow) when they are missing.
+> **Release build:** `BulletSocks-v1.0.apk` (version **1.0**), attached to the `v1.0` release and signed with the BulletSocks release key. **Install note:** if you have the original SocksDroid installed, uninstall it first — different signature. BulletSocks builds install over each other, so future updates keep your profiles and settings.
+>
+> **Building from source:** two binary inputs are not stored in git. `build-manual.sh` fetches the ZXing core jar (`app/libs/core-3.5.3.jar`, Apache-2.0, used for QR decoding) from Maven Central with a pinned SHA-256. The launcher icons are regenerated with `tools/gen_launcher_icon.py`, and the in-app icon assets with `tools/gen_qr_icon.py` / `tools/gen_home_icons.py` (python3 + Pillow).
 
 ---
 

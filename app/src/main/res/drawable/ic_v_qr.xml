@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Scan / QR icon: four corner brackets + finder squares, 24dp grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M4,9 L4,6.2 C4,5 5,4 6.2,4 L9,4 M15,4 L17.8,4 C19,4 20,5 20,6.2 L20,9 M20,15 L20,17.8 C20,19 19,20 17.8,20 L15,20 M9,20 L6.2,20 C5,20 4,19 4,17.8 L4,15"
+        android:strokeWidth="2"
+        android:strokeColor="#FFEAF2FF"
+        android:strokeLineCap="round" />
+    <path
+        android:fillColor="#FFEAF2FF"
+        android:pathData="M8.2,8.2 L11.6,8.2 L11.6,11.6 L8.2,11.6 Z M12.9,12.9 L16.3,12.9 L16.3,16.3 L12.9,16.3 Z" />
+</vector>

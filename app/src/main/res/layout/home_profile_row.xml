@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingStart="16dp"
+    android:paddingEnd="12dp"
+    android:paddingTop="11dp"
+    android:paddingBottom="11dp">
+
+    <TextView
+        android:id="@+id/row_badge"
+        android:layout_width="40dp"
+        android:layout_height="40dp"
+        android:background="@drawable/badge_bg"
+        android:gravity="center"
+        android:textColor="@color/pp_brand_text"
+        android:textSize="13sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:orientation="vertical">
+
+        <TextView
+            android:id="@+id/row_name"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="@color/pp_text"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/row_sub"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="1dp"
+            android:textColor="@color/pp_muted"
+            android:textSize="12sp" />
+    </LinearLayout>
+
+    <ImageView
+        android:id="@+id/row_check"
+        android:layout_width="24dp"
+        android:layout_height="24dp"
+        android:src="@drawable/ic_v_check_circle"
+        android:visibility="gone"
+        android:contentDescription="@string/tab_profiles" />
+
+    <ImageView
+        android:id="@+id/row_chev"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:src="@drawable/ic_v_chevron"
+        android:contentDescription="@string/tab_profiles" />
+</LinearLayout>

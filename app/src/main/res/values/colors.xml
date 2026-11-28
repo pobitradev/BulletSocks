@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BulletSocks palette (mod11 deep-blue liquid-glass re-skin).
+     Presentation only: deep-navy neutrals, blue brand, vivid-blue CTA
+     with a cyan gradient partner. Token names unchanged from the old
+     deep-sea/emerald palette — only values moved. mod12 adds the
+     connection-state tokens at the bottom: state colours are meaning,
+     not brand. -->
+<resources>
+    <color name="pp_bg">#04091A</color>
+    <color name="pp_surface">#071530</color>
+    <color name="pp_subcard">#0A1D3F</color>
+    <color name="pp_inner">#0E2650</color>
+    <color name="pp_line">#17EAF2FF</color>
+    <!-- Glass rim gradient stops (mod9 border refinement): one shared rim
+         treatment for every glass surface — brightest at the top edge like
+         real glass, fading to near-invisible at the bottom. Re-tinted to
+         a cool blue-white in mod11. -->
+    <color name="pp_rim_top">#40EAF2FF</color>
+    <color name="pp_rim_mid">#1CEAF2FF</color>
+    <color name="pp_rim_bottom">#0AEAF2FF</color>
+    <color name="pp_rim_top_pressed">#59EAF2FF</color>
+    <color name="pp_rim_mid_pressed">#2EEAF2FF</color>
+    <color name="pp_rim_bottom_pressed">#14EAF2FF</color>
+    <color name="pp_text">#EAF2FF</color>
+    <color name="pp_text_secondary">#A3B8D8</color>
+    <color name="pp_muted">#7186A8</color>
+    <color name="pp_brand">#2E7CF6</color>
+    <color name="pp_brand_text">#38BDF8</color>
+    <color name="pp_cta">#2E7CF6</color>
+    <color name="pp_cta_pressed">#38BDF8</color>
+    <color name="pp_cta_ink">#04122E</color>
+    <color name="pp_cta_glow">#4D2E7CF6</color>
+    <color name="pp_red">#E5484D</color>
+    <!-- Connection-STATE semantics (mod12): red = not connected,
+         green = connected — status text, session timer, status dot
+         and the filled connect button — so the state reads at a
+         glance inside the blue brand palette. -->
+    <color name="pp_state_on">#00E07F</color>
+    <color name="pp_state_on_light">#3BF0A0</color>
+    <color name="pp_state_on_deep">#00C96F</color>
+    <color name="pp_state_on_rim">#8CFFC9</color>
+    <!-- Disconnected-state tokens (mod13): the off-state connect ring
+         turns red with a faint red halo, so the button itself reads
+         "not connected" — the fill stays dark navy glass. -->
+    <color name="pp_state_off">#E5484D</color>
+    <color name="pp_state_off_glow">#38E5484D</color>
+</resources>

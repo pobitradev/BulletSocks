@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Small badge (mod9 border refinement): the shared 1dp gradient rim
+     around the badge body, radius 10/9dp. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="@color/pp_rim_top"
+                android:centerColor="@color/pp_rim_mid"
+                android:endColor="@color/pp_rim_bottom" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:top="1dp">
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="#1D3562"
+                android:endColor="#0F2148" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+</layer-list>

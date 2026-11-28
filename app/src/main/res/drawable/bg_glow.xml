@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ambient colour blobs behind the home screen (no blur libs: radial
+     gradients fading to transparent give the liquid-glass depth). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <solid android:color="@color/pp_bg" />
+        </shape>
+    </item>
+    <item
+        android:width="560dp"
+        android:height="560dp"
+        android:gravity="top|right"
+        android:right="-180dp"
+        android:top="-220dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="280dp"
+                android:startColor="#2E2E7CF6"
+                android:endColor="#002E7CF6" />
+        </shape>
+    </item>
+    <item
+        android:width="520dp"
+        android:height="520dp"
+        android:gravity="bottom|left"
+        android:bottom="-260dp"
+        android:left="-200dp">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="260dp"
+                android:startColor="#1F38BDF8"
+                android:endColor="#0038BDF8" />
+        </shape>
+    </item>
+</layer-list>

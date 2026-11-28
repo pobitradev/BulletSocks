@@ -4,7 +4,10 @@
     android:layout_height="wrap_content"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:padding="10dp">
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:paddingTop="10dp"
+    android:paddingBottom="10dp">
 
     <ImageView
         android:id="@+id/app_icon"
@@ -24,6 +27,7 @@
             android:id="@+id/app_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:textColor="@color/pp_text"
             android:textSize="16sp" />
 
         <TextView
@@ -32,14 +36,17 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:maxLines="1"
+            android:textColor="@color/pp_muted"
             android:textSize="12sp" />
 
     </LinearLayout>
 
     <CheckBox
         android:id="@+id/app_check"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="26dp"
+        android:layout_height="26dp"
+        android:background="#00000000"
+        android:button="@drawable/pp_checkbox"
         android:clickable="false"
         android:focusable="false" />
 

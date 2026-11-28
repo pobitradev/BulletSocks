@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Floating tab bar (mod9 border refinement): the shared 1dp gradient
+     rim around the translucent glass body, radius 28/27dp — replaces the
+     old flat 18%-alpha stroke. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="@color/pp_rim_top"
+                android:centerColor="@color/pp_rim_mid"
+                android:endColor="@color/pp_rim_bottom" />
+            <corners android:radius="28dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:top="1dp">
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="#E61B2C52"
+                android:endColor="#E60D1B38" />
+            <corners android:radius="27dp" />
+        </shape>
+    </item>
+</layer-list>

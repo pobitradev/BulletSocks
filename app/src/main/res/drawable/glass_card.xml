@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Liquid-glass card (mod9 border refinement): a 1dp gradient rim —
+     brightest at the top edge like real glass, fading to near-invisible
+     at the bottom — around the translucent deep-sea body (inset 1dp,
+     concentric 19dp radius). Replaces the old flat 20%-alpha stroke.
+     Shared by Home, Profiles, Settings, IP Details and the app picker. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="@color/pp_rim_top"
+                android:centerColor="@color/pp_rim_mid"
+                android:endColor="@color/pp_rim_bottom" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <item
+        android:bottom="1dp"
+        android:left="1dp"
+        android:right="1dp"
+        android:top="1dp">
+        <shape>
+            <gradient
+                android:angle="270"
+                android:startColor="#1B3461"
+                android:centerColor="#0F2148"
+                android:endColor="#0A1836" />
+            <corners android:radius="19dp" />
+        </shape>
+    </item>
+</layer-list>

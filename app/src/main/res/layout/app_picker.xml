@@ -1,31 +1,61 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Apps-without-proxy picker in the same glass system: a quiet note,
+     a rounded search field, and the app list as ONE inset glass card
+     with hairline dividers inset to the row text. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_glow"
     android:orientation="vertical">
 
     <TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:padding="12dp"
-        android:text="@string/app_picker_note" />
+        android:paddingStart="32dp"
+        android:paddingEnd="32dp"
+        android:paddingTop="18dp"
+        android:paddingBottom="10dp"
+        android:text="@string/app_picker_note"
+        android:textColor="@color/pp_text_secondary"
+        android:textSize="13sp" />
 
     <EditText
         android:id="@+id/app_search"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginLeft="12dp"
-        android:layout_marginRight="12dp"
-        android:layout_marginStart="12dp"
-        android:layout_marginEnd="12dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
+        android:background="@drawable/pp_input_bg"
+        android:drawablePadding="8dp"
+        android:drawableStart="@drawable/ic_v_search"
         android:hint="@string/app_search_hint"
         android:imeOptions="actionSearch"
         android:inputType="text"
-        android:singleLine="true" />
+        android:padding="12dp"
+        android:singleLine="true"
+        android:textColor="@color/pp_text"
+        android:textColorHint="@color/pp_muted"
+        android:textSize="15sp" />
 
-    <ListView
-        android:id="@+id/app_list"
+    <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent" />
+        android:layout_height="0dp"
+        android:layout_margin="16dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/glass_card"
+        android:clipToOutline="true">
 
+        <ListView
+            android:id="@+id/app_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#00000000"
+            android:divider="@drawable/pp_divider_inset"
+            android:dividerHeight="1dp"
+            android:overScrollMode="never"
+            android:scrollbars="none"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp" />
+    </FrameLayout>
 </LinearLayout>

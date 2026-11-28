@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <string name="app_name">SocksDroid</string>
+    <string name="app_name">BulletSocks</string>
 
     <string name="profile">Profile</string>
     <string name="prof_default">Default</string>
@@ -24,6 +24,8 @@
     <string name="auth_username">Username</string>
     <string name="auth_password">Password</string>
 
+    <string name="apps">Apps</string>
+    <string name="general">General</string>
     <string name="advanced">Advanced</string>
     <string name="adv_route">Route</string>
     <string name="adv_route_all">All (Default)</string>
@@ -38,12 +40,74 @@
 
     <string name="app_search_hint">Search apps</string>
     <string name="scan_qr">Scan QR</string>
+    <string name="restart_app">Restart app</string>
     <string name="qr_scan_hint">Point the camera at a proxy QR code</string>
-    <string name="qr_not_proxy">This QR is not a proxy SocksDroid can use</string>
+    <string name="qr_not_proxy">This QR is not a proxy BulletSocks can use</string>
     <string name="qr_perm_denied">Camera permission is needed to scan a QR code</string>
     <string name="qr_camera_error">Could not open the camera</string>
 
+    <string name="about">About</string>
+    <string name="version">Version</string>
+    <string name="about_motto">BulletSocks — Lossless security. Minimal design.</string>
+    <string name="about_summary">Based on SocksDroid 1.0.4 · ProxyPulse mod · GPLv3 open source. By default, all traffic — DNS lookups included — goes through your SOCKS5 proxy; nothing leaks around it.</string>
+
+    <string name="tab_home">Home</string>
+    <string name="tab_profiles">Profiles</string>
+    <string name="tab_ip_details">IP Details</string>
+    <string name="tab_settings">Settings</string>
+    <string name="home_motto">Lossless security · Minimal design</string>
+    <string name="home_connected">Connected</string>
+    <string name="home_not_connected">Not connected</string>
+    <string name="home_connecting">Connecting…</string>
+    <string name="home_disconnecting">Disconnecting…</string>
+    <string name="home_tap_connect">Tap to connect</string>
+    <string name="home_paste">Paste proxy</string>
+    <string name="home_apps_count">%1$d apps · bypass the tunnel</string>
+    <string name="home_edit_proxy">Edit Proxy</string>
+    <string name="home_apps_sub">Selected apps connect directly</string>
+    <string name="home_det_protocol">Protocol</string>
+    <string name="home_det_auth">Auth</string>
+    <string name="home_det_udp">UDP</string>
+    <string name="home_det_bypass">Apps bypassing</string>
+    <string name="home_on">On</string>
+    <string name="home_off">Off</string>
+
     <string name="prof_add">Add Profile</string>
+
+    <!-- IP Details tab (mod8): native screen backed by the ProxyPulse
+         /api/check bare-IP lookup. No WebView, no API key in the app. -->
+    <string name="ipd_ip_label">Proxy or IP</string>
+    <string name="ipd_ip_hint">e.g. 107.151.197.235:2041:user:pass</string>
+    <string name="ipd_check">Check</string>
+    <string name="ipd_checking">Checking…</string>
+    <string name="ipd_invalid_ip">Enter a valid proxy or IPv4 address</string>
+    <string name="ipd_error_network">Could not reach ProxyPulse. Check your internet connection and try again.</string>
+    <string name="ipd_error_api">Lookup failed. Try again.</string>
+    <string name="ipd_fraud_score">Fraud score</string>
+    <string name="ipd_score_source">Score by %1$s</string>
+    <string name="ipd_overall_score">Overall score</string>
+    <string name="ipd_ip">Exit IP</string>
+    <string name="ipd_country">Country</string>
+    <string name="ipd_city">City</string>
+    <string name="ipd_region">Region</string>
+    <string name="ipd_isp">ISP</string>
+    <string name="ipd_org">Organization</string>
+    <string name="ipd_asn">ASN</string>
+    <string name="ipd_conn_type">Connection type</string>
+    <string name="ipd_reverse_dns">Reverse DNS</string>
+    <string name="ipd_timezone">Timezone</string>
+    <string name="ipd_detection">Detection</string>
+    <string name="ipd_vpn">VPN</string>
+    <string name="ipd_proxy">Proxy</string>
+    <string name="ipd_tor">Tor</string>
+    <string name="ipd_datacenter">Datacenter</string>
+    <string name="ipd_resproxy">Residential proxy</string>
+    <string name="ipd_icloud">iCloud Private Relay</string>
+    <string name="ipd_detected">Detected</string>
+    <string name="ipd_not_detected">Not detected</string>
+    <string name="ipd_copy_all">Copy all details</string>
+    <string name="ipd_copied">Copied to clipboard</string>
+    <string name="ipd_note">Details come from ProxyPulse (Scamalytics-backed). For a proxy, the check connects through it and reports the exit IP it actually uses.</string>
     <string name="prof_del">Delete Profile</string>
     <string name="prof_del_confirm">Delete profile %s?</string>
     <string name="switch_main">Switch on / off the proxy</string>

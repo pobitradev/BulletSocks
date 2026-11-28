@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BulletSocks logo mark: shield + pulse, 24dp grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#FF0E2650"
+        android:pathData="M12,2.6 L18.8,4.9 L18.8,11 C18.8,15.9 16.1,19.3 12,21.4 C7.9,19.3 5.2,15.9 5.2,11 L5.2,4.9 Z"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FF2E7CF6"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M8.2,12 L10.3,12 L11.7,9.4 L13.7,14.2 L15.1,12 L16.6,12"
+        android:strokeWidth="1.8"
+        android:strokeColor="#FFEAF2FF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+</vector>
