@@ -1,18 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home icon, 24dp grid, 2dp stroke. -->
+<!-- Material Icons (Apache 2.0) path data, v1.12 icon pass: one filled family on the 24dp grid, Astryx theme-token tint. Source glyph: home. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00000000"
-        android:pathData="M4,11.4 L12,4.2 L20,11.4 M6.4,9.9 L6.4,19.6 C6.4,20.1 6.8,20.5 7.3,20.5 L16.7,20.5 C17.2,20.5 17.6,20.1 17.6,19.6 L17.6,9.9"
-        android:strokeWidth="2"
-        android:strokeColor="#FFEAF2FF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
-    <path
-        android:fillColor="#FFEAF2FF"
-        android:pathData="M10.7,20.5 L10.7,15.8 L13.3,15.8 L13.3,20.5 Z" />
+        android:fillColor="@color/pp_text"
+        android:pathData="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z" />
 </vector>

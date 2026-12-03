@@ -1,17 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scan / QR icon: four corner brackets + finder squares, 24dp grid. -->
+<!-- Material Icons (Apache 2.0) path data, v1.12 icon pass: one filled family on the 24dp grid, Astryx theme-token tint. Source glyph: qr_code_scanner. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00000000"
-        android:pathData="M4,9 L4,6.2 C4,5 5,4 6.2,4 L9,4 M15,4 L17.8,4 C19,4 20,5 20,6.2 L20,9 M20,15 L20,17.8 C20,19 19,20 17.8,20 L15,20 M9,20 L6.2,20 C5,20 4,19 4,17.8 L4,15"
-        android:strokeWidth="2"
-        android:strokeColor="#FFEAF2FF"
-        android:strokeLineCap="round" />
-    <path
-        android:fillColor="#FFEAF2FF"
-        android:pathData="M8.2,8.2 L11.6,8.2 L11.6,11.6 L8.2,11.6 Z M12.9,12.9 L16.3,12.9 L16.3,16.3 L12.9,16.3 Z" />
+        android:fillColor="@color/pp_text"
+        android:pathData="M9.5 6.5v3h-3v-3h3M11 5H5v6h6V5zm-1.5 9.5v3h-3v-3h3M11 13H5v6h6v-6zm6.5-6.5v3h-3v-3h3M19 5h-6v6h6V5zm-6 8h1.5v1.5H13V13zm1.5 1.5H16V16h-1.5v-1.5zM16 13h1.5v1.5H16V13zm-3 3h1.5v1.5H13V16zm1.5 1.5H16V19h-1.5v-1.5zM16 16h1.5v1.5H16V16zm1.5-1.5H19V16h-1.5v-1.5zm0 3H19V19h-1.5v-1.5zM22 7h-2V4h-3V2h5v5zm0 15v-5h-2v3h-3v2h5zM2 22h5v-2H4v-3H2v5zM2 2v5h2V4h3V2H2z" />
 </vector>

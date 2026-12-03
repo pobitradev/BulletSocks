@@ -4,6 +4,7 @@ import android.Manifest;
 import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.hardware.Camera;
@@ -12,6 +13,7 @@ import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.animation.AccelerateDecelerateInterpolator;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import com.google.zxing.BarcodeFormat;
@@ -34,12 +36,31 @@ import java.util.Map;
  * resolve to a usable SOCKS/HTTP proxy are accepted. The parsed fields
  * are returned to SettingsFragment, which applies them through exactly
  * the same path as the clipboard paste button.
+ *
+ * v1.12: one scanner, two modes. Launched with EXTRA_MODE=MODE_TEXT
+ * (the browser address bar's QR button), it returns the RAW decoded
+ * text in EXTRA_TEXT for any QR code instead of proxy-parsing it.
+ * The default mode (no extra) is the original proxy behaviour,
+ * unchanged.
  */
 public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
+    // v1.11: force the stored Day/Night configuration (ThemeStore)
+    // so the Astryx colour tokens resolve for the chosen theme.
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(net.typeblog.socks.util.ThemeStore.wrap(base));
+    }
+
     public static final String EXTRA_HOST = "qr_host";
     public static final String EXTRA_PORT = "qr_port";
     public static final String EXTRA_USERNAME = "qr_username";
     public static final String EXTRA_PASSWORD = "qr_password";
+
+    /** v1.12 text mode: launch with EXTRA_MODE=MODE_TEXT and read the
+     *  decoded QR contents back from EXTRA_TEXT. */
+    public static final String EXTRA_MODE = "qr_mode";
+    public static final String MODE_TEXT = "text";
+    public static final String EXTRA_TEXT = "qr_text";
 
     private static final int REQ_CAMERA = 42;
     private static final long DECODE_INTERVAL_MS = 150;
@@ -51,6 +72,7 @@ public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
     private Camera mCamera;
     private MultiFormatReader mReader;
     private boolean mPermissionGranted;
+    private boolean mTextMode;
     private boolean mFinished;
     private long mLastAttempt;
     private String mLastRejected;
@@ -71,6 +93,17 @@ public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
             Camera.Size size = camera.getParameters().getPreviewSize();
             String text = decode(data, size.width, size.height);
             if (text == null) {
+                return;
+            }
+
+            if (mTextMode) {
+                // v1.12: any decoded text is a successful scan here;
+                // the caller (browser address bar) decides what it is.
+                mFinished = true;
+                Intent out = new Intent();
+                out.putExtra(EXTRA_TEXT, text);
+                setResult(RESULT_OK, out);
+                finish();
                 return;
             }
 
@@ -103,6 +136,16 @@ public class QrScanActivity extends Activity implements SurfaceHolder.Callback {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.qr_scan);
         setTitle(R.string.scan_qr);
+        mTextMode = MODE_TEXT.equals(getIntent().getStringExtra(EXTRA_MODE));
+        if (mTextMode) {
+            // v1.14 (visuals only): the browser's text-mode scan
+            // gets its own caption — the proxy caption would be
+            // wrong here. Decode flow is untouched.
+            TextView hint = findViewById(R.id.qr_hint);
+            if (hint != null) {
+                hint.setText(R.string.qr_scan_hint_text);
+            }
+        }
 
         mReader = new MultiFormatReader();
         Map<DecodeHintType, Object> hints = new EnumMap<>(DecodeHintType.class);

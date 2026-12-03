@@ -10,8 +10,13 @@
         android:layout_height="match_parent"
         android:layout_marginBottom="84dp" />
 
-    <!-- Floating liquid-glass tab bar -->
-    <LinearLayout
+    <!-- Floating tab tray (v1.11: Astryx flat bar + gliding
+         selection pill). The tray's own geometry NEVER changes on a
+         switch — the pill is an absolutely-positioned child whose
+         width/translation MainActivity animates; the tab row above
+         it keeps the exact v1.10 layout (6dp padding, 5 equal
+         slots). -->
+    <FrameLayout
         android:id="@+id/tab_bar"
         android:layout_width="match_parent"
         android:layout_height="64dp"
@@ -19,9 +24,22 @@
         android:layout_marginStart="18dp"
         android:layout_marginEnd="18dp"
         android:layout_marginBottom="12dp"
-        android:background="@drawable/tab_bar_bg"
-        android:orientation="horizontal"
-        android:padding="6dp">
+        android:background="@drawable/tab_bar_bg">
+
+        <View
+            android:id="@+id/tab_pill"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_gravity="top|start"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/tab_pill_bg" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="horizontal"
+            android:padding="6dp">
 
         <LinearLayout
             android:id="@+id/tab_home"
@@ -46,8 +64,8 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
-        <LinearLayout
-            android:id="@+id/tab_profiles"
+<LinearLayout
+            android:id="@+id/tab_browser"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -55,17 +73,17 @@
             android:orientation="vertical">
 
             <ImageView
-                android:id="@+id/tab_profiles_icon"
+                android:id="@+id/tab_browser_icon"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
-                android:src="@drawable/ic_v_layers"
-                android:contentDescription="@string/tab_profiles" />
+                android:src="@drawable/ic_v_browser"
+                android:contentDescription="@string/tab_browser" />
 
             <TextView
-                android:id="@+id/tab_profiles_label"
+                android:id="@+id/tab_browser_label"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="@string/tab_profiles"
+                android:text="@string/tab_browser"
                 android:textSize="11sp" />
         </LinearLayout>
 
@@ -92,6 +110,8 @@
                 android:textSize="11sp" />
         </LinearLayout>
 
+        
+
         <LinearLayout
             android:id="@+id/tab_settings"
             android:layout_width="0dp"
@@ -114,5 +134,6 @@
                 android:text="@string/tab_settings"
                 android:textSize="11sp" />
         </LinearLayout>
-    </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 </FrameLayout>

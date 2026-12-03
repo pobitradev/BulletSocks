@@ -6,8 +6,8 @@ android {
         applicationId "net.typeblog.socks"
         minSdkVersion 21
         targetSdkVersion 31
-        versionCode 27
-        versionName "1.0"
+        versionCode 31
+        versionName "1.3"
     }
     buildTypes {
         release {

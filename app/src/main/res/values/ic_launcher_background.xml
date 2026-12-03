@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#04091A</color>
+    <!-- v1.13, launcher Option D (confirmed by Pobitra): the
+         Astryx dark neutral — matches the app's dark surface and
+         makes the white shield + green pulse mark pop. -->
+    <color name="ic_launcher_background">#1B1B1B</color>
 </resources>

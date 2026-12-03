@@ -1,10 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scanner sweep beam: transparent -> vivid green -> transparent. -->
+<!-- Scanner sweep beam. v1.14: softened — the beam keeps the
+     scan action's green only as a muted, low-alpha centre that
+     fades out at both ends (the v1.11 beam was full-strength
+     vivid green, which Pobitra found harsh). Drawn 2dp thin in
+     the layout. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="0"
-        android:startColor="#002E7CF6"
-        android:centerColor="#E62E7CF6"
-        android:endColor="#002E7CF6" />
-    <corners android:radius="2dp" />
+        android:startColor="#0000C96F"
+        android:centerColor="#5900C96F"
+        android:endColor="#0000C96F" />
+    <corners android:radius="1dp" />
 </shape>

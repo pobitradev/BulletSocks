@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.13: the connect circle's HALO — a soft, diffused aura
+     BEHIND the button (its own 196dp layer, larger than the
+     116dp button, so the light spreads OUTSIDE the disc and
+     fades into the screen, like a lamp switched on). Keyed on
+     state_selected exactly like connect_bg / power_icon:
+     HomeFragment sets the same selected state on this layer.
+     Connected: green aura. Disconnected: red aura (the v1.0
+     red-glow feel, restored in the Astryx language). Radial
+     steps run centre -> mid -> fully transparent hue, so the
+     edge never shows a hard ring. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true">
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="98dp"
+                android:startColor="@color/pp_state_on_glow1"
+                android:centerColor="@color/pp_state_on_glow2"
+                android:endColor="@color/pp_state_on_glow0" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <gradient
+                android:type="radial"
+                android:gradientRadius="98dp"
+                android:startColor="@color/pp_state_off_glow1"
+                android:centerColor="@color/pp_state_off_glow"
+                android:endColor="@color/pp_state_off_glow0" />
+        </shape>
+    </item>
+</selector>

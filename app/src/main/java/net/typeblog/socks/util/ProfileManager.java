@@ -79,8 +79,15 @@ public class ProfileManager {
         mProfiles.remove(0);
         mProfiles.remove(name);
 
-        mPref.edit().putString(PREF_PROFILE, Utility.join(mProfiles, "\n"))
-                .remove(PREF_LAST_PROFILE).apply();
+        SharedPreferences.Editor editor = mPref.edit()
+                .putString(PREF_PROFILE, Utility.join(mProfiles, "\n"));
+        // Only fall back to the first profile when the one being
+        // deleted is the current one. Deleting any other profile must
+        // not silently switch the current profile back to default.
+        if (name.equals(mPref.getString(PREF_LAST_PROFILE, ""))) {
+            editor.remove(PREF_LAST_PROFILE);
+        }
+        editor.apply();
 
         return true;
     }

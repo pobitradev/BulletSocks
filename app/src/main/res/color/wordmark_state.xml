@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.13: the "Socks" half of the Home wordmark by connection
+     state — green when connected, red when not ("Bullet" stays
+     neutral pp_text). HomeFragment drives the selected state
+     alongside the connect button's. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:color="@color/pp_state_on" />
+    <item android:color="@color/pp_state_off" />
+</selector>

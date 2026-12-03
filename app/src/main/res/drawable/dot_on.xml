@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Status dot, connected (mod12): green — connection-state colour
-     is meaning, not brand. -->
+<!-- Status dot, connected: flat state green — connection-state
+     colour is meaning, not brand. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
-    <gradient
-        android:type="radial"
-        android:gradientRadius="8dp"
-        android:startColor="@color/pp_state_on_light"
-        android:endColor="@color/pp_state_on_deep" />
+    <solid android:color="@color/pp_state_on" />
 </shape>

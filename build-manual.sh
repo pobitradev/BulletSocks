@@ -58,9 +58,13 @@ EOF
 # ZXing core (QR decoding) ships as a plain jar in app/libs (Apache-2.0).
 ZXING=$(ls "$REPO/app/libs/"*.jar 2>/dev/null | head -1)
 test -n "$ZXING" || { echo "ERROR: no jar found in app/libs"; exit 1; }
+# androidx.webkit (v1.3 browser proxy override) ships the same way: the
+# AAR's classes.jar, kept in app/libs as webkit.jar (Apache-2.0).
+WEBKIT="$REPO/app/libs/webkit.jar"
+test -f "$WEBKIT" || { echo "ERROR: app/libs/webkit.jar missing"; exit 1; }
 find "$REPO/app/src/main/java" "$WORK/gen" -name '*.java' > "$WORK/sources.txt"
 javac -source 8 -target 8 -encoding UTF-8 \
-    -cp "$AJAR:$ZXING" \
+    -cp "$AJAR:$ZXING:$WEBKIT" \
     -d "$WORK/classes" @"$WORK/sources.txt" > "$WORK/javac.log" 2>&1 || { cat "$WORK/javac.log"; exit 1; }
 grep -v "^warning:" "$WORK/javac.log" | grep -v "^Note:" || true
 test -f "$WORK/classes/net/typeblog/socks/MainActivity.class"
@@ -68,9 +72,13 @@ test -f "$WORK/classes/net/typeblog/socks/HomeFragment.class"
 test -f "$WORK/classes/net/typeblog/socks/SettingsFragment.class"
 test -f "$WORK/classes/net/typeblog/socks/SocksVpnService.class"
 test -f "$WORK/classes/net/typeblog/socks/QrScanActivity.class"
+test -f "$WORK/classes/net/typeblog/socks/BrowserFragment.class"
+test -f "$WORK/classes/net/typeblog/socks/util/BrowserProxyBridge.class"
+test -f "$WORK/classes/net/typeblog/socks/AppPickerActivity.class"
+test -f "$WORK/classes/net/typeblog/socks/util/UaData.class"
 
-# 5. Dex (app classes + ZXing jar)
-"$BT/d8" --lib "$AJAR" --min-api 21 --output "$WORK/dex" $(find "$WORK/classes" -name '*.class') "$ZXING"
+# 5. Dex (app classes + ZXing jar + androidx.webkit jar)
+"$BT/d8" --lib "$AJAR" --min-api 21 --output "$WORK/dex" $(find "$WORK/classes" -name '*.class') "$ZXING" "$WEBKIT"
 test -f "$WORK/dex/classes.dex"
 
 # 6. Package: base apk + dex + native libs (stored, page-aligned later)

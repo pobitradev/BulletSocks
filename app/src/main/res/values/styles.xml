@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- BulletSocks identity: deep-navy dark surfaces (#04091A / #071530),
-         blue brand (#2E7CF6), vivid-blue CTA/accent (#2E7CF6).
-         Presentation only — this file changes no behaviour. -->
+    <!-- BulletSocks identity (v1.11 Astryx reskin): flat Astryx
+         neutrals from the pp_* colour tokens (dark values in
+         values-night, light in values — see util/ThemeStore),
+         Figtree throughout. Presentation only — no behaviour. -->
     <style name="AppTheme" parent="@android:style/Theme.Material">
+        <item name="android:fontFamily">@font/figtree</item>
         <item name="android:colorPrimary">@color/pp_surface</item>
         <item name="android:colorPrimaryDark">@color/pp_bg</item>
         <item name="android:statusBarColor">@color/pp_bg</item>
@@ -24,8 +26,9 @@
     </style>
 
     <!-- Dialogs (profile add/delete, edit-text and list preferences) get the
-         same deep-navy card surface and vivid-blue accent. -->
+         same flat Astryx surface and vivid-green accent. -->
     <style name="PpDialogTheme" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">@font/figtree</item>
         <item name="android:colorAccent">@color/pp_cta</item>
         <item name="android:colorBackground">@color/pp_surface</item>
         <item name="android:windowBackground">@drawable/pp_dialog_bg</item>
@@ -36,6 +39,18 @@
         <item name="android:colorControlNormal">@color/pp_text_secondary</item>
         <item name="android:colorControlActivated">@color/pp_cta</item>
         <item name="android:colorControlHighlight">@color/pp_cta_glow</item>
+        <!-- v1.15 BUG FIX (Pobitra's Light-mode screenshot: picker
+             item labels invisible on the white dialog). The
+             framework's select_dialog_*_material layouts colour
+             their item text with android:textColorAlertDialogListItem,
+             which PpDialogTheme never overrode — so it always
+             resolved from the DARK Theme.Material.Dialog.Alert
+             parent chain (white text), invisible on the Light
+             dialog. Pin it to the theme's own text token so list
+             items follow pp_text in BOTH themes, and give the
+             dialog list the app's own divider while here. -->
+        <item name="android:textColorAlertDialogListItem">@color/pp_text</item>
+        <item name="android:listDivider">@drawable/pp_divider</item>
     </style>
 
     <!-- Shadowrocket-style grouped-list section header (custom settings UI):
@@ -73,6 +88,35 @@
         <item name="android:textColor">@color/pp_muted</item>
         <item name="android:textSize">10sp</item>
         <item name="android:textStyle">bold</item>
+    </style>
+
+    <!-- Browser ☰ menu grid tiles (v1.10): one icon over one label,
+         three per row, matching the v1.7 two-per-row tiles' grammar
+         (row_press feedback, centred, same type sizes). -->
+    <style name="BrMenuTile">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@drawable/row_press</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+    </style>
+
+    <style name="BrMenuTileIcon">
+        <item name="android:layout_width">23dp</item>
+        <item name="android:layout_height">23dp</item>
+    </style>
+
+    <style name="BrMenuTileLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">5dp</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:singleLine">true</item>
+        <item name="android:textColor">@color/pp_text</item>
+        <item name="android:textSize">11.5sp</item>
     </style>
 
     <style name="PpDetailValue">

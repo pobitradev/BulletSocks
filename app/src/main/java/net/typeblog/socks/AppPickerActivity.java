@@ -6,6 +6,8 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.text.Editable;
 import android.text.TextUtils;
 import android.text.TextWatcher;
@@ -39,6 +41,13 @@ import java.util.Set;
  * working exactly as before (bypass / disallowed semantics).
  */
 public class AppPickerActivity extends Activity {
+    // v1.11: force the stored Day/Night configuration (ThemeStore)
+    // so the Astryx colour tokens resolve for the chosen theme.
+    @Override
+    protected void attachBaseContext(Context base) {
+        super.attachBaseContext(net.typeblog.socks.util.ThemeStore.wrap(base));
+    }
+
     public static final String EXTRA_PROFILE = "profile_name";
 
     private Profile mProfile;
@@ -47,6 +56,48 @@ public class AppPickerActivity extends Activity {
     private final List<AppItem> mVisibleApps = new ArrayList<>();
     private AppAdapter mAdapter;
     private String mQuery = "";
+    /** v1.14: the loading overlay in the list card — visible
+     *  until loadApps() delivers the real list. */
+    private View mLoading;
+
+    /** v1.18: bypassed (selected) apps are pinned to the top of
+     *  the list. A toggle updates the row's check disc at once,
+     *  but the re-sort itself is deferred until the interaction
+     *  settles (RESORT_DELAY_MS after the last toggle), so the
+     *  list never jumps under the user's finger mid-scroll. */
+    private static final long RESORT_DELAY_MS = 900;
+    private final Handler mHandler = new Handler(Looper.getMainLooper());
+    private final Runnable mResortRunnable = new Runnable() {
+        @Override
+        public void run() {
+            sortAllApps();
+            applyFilter();
+        }
+    };
+
+    /** Selected first, alphabetical (by label) within each group. */
+    private static Comparator<AppItem> selectedFirst(final Set<String> selected) {
+        return new Comparator<AppItem>() {
+            @Override
+            public int compare(AppItem a, AppItem b) {
+                boolean aSel = selected.contains(a.pkg);
+                boolean bSel = selected.contains(b.pkg);
+                if (aSel != bSel) {
+                    return aSel ? -1 : 1;
+                }
+                return a.label.compareToIgnoreCase(b.label);
+            }
+        };
+    }
+
+    private void sortAllApps() {
+        Collections.sort(mAllApps, selectedFirst(mSelected));
+    }
+
+    private void scheduleResort() {
+        mHandler.removeCallbacks(mResortRunnable);
+        mHandler.postDelayed(mResortRunnable, RESORT_DELAY_MS);
+    }
 
     private static class AppItem {
         String pkg;
@@ -72,7 +123,12 @@ public class AppPickerActivity extends Activity {
             TextView pkg = v.findViewById(R.id.app_pkg);
             CheckBox check = v.findViewById(R.id.app_check);
 
-            icon.setImageDrawable(item.icon);
+            // v1.17: never leave a row icon-less — fall back to the
+            // system default app icon when this app's launcher icon
+            // could not be loaded.
+            icon.setImageDrawable(item.icon != null ? item.icon
+                    : getContext().getResources()
+                            .getDrawable(android.R.drawable.sym_def_app_icon));
             label.setText(item.label);
             pkg.setText(item.pkg);
             check.setChecked(mSelected.contains(item.pkg));
@@ -96,6 +152,7 @@ public class AppPickerActivity extends Activity {
             }
         }
 
+        mLoading = findViewById(R.id.app_loading);
         ListView list = findViewById(R.id.app_list);
         mAdapter = new AppAdapter(this, mVisibleApps);
         list.setAdapter(mAdapter);
@@ -115,7 +172,10 @@ public class AppPickerActivity extends Activity {
                     mSelected.add(item.pkg);
                 }
                 saveSelection();
+                // Check disc flips immediately; the row joins its
+                // new group once the interaction settles (v1.18).
                 mAdapter.notifyDataSetChanged();
+                scheduleResort();
             }
         });
 
@@ -139,6 +199,25 @@ public class AppPickerActivity extends Activity {
         loadApps();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // v1.18: returning to the picker always shows the current
+        // selection pinned on top, even if a deferred re-sort from
+        // a toggle has not fired yet.
+        if (!mAllApps.isEmpty()) {
+            mHandler.removeCallbacks(mResortRunnable);
+            sortAllApps();
+            applyFilter();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        mHandler.removeCallbacks(mResortRunnable);
+        super.onDestroy();
+    }
+
     private void applyFilter() {
         mVisibleApps.clear();
         for (AppItem item : mAllApps) {
@@ -160,6 +239,9 @@ public class AppPickerActivity extends Activity {
     }
 
     private void loadApps() {
+        // Snapshot the selection on the UI thread: the sort below
+        // runs on the loader thread, mSelected is UI-thread state.
+        final Set<String> selectedSnapshot = new HashSet<>(mSelected);
         new Thread(new Runnable() {
             @Override
             public void run() {
@@ -185,16 +267,21 @@ public class AppPickerActivity extends Activity {
                     loaded.add(item);
                 }
 
-                Collections.sort(loaded, new Comparator<AppItem>() {
-                    @Override
-                    public int compare(AppItem a, AppItem b) {
-                        return a.label.compareToIgnoreCase(b.label);
-                    }
-                });
+                // v1.18: bypassed apps first, alphabetical within
+                // each group — opening the picker shows at a
+                // glance what is bypassed. With nothing selected
+                // this is exactly the old alphabetical list.
+                Collections.sort(loaded, selectedFirst(selectedSnapshot));
 
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
+                        // v1.14: the real list is here — the
+                        // loading state leaves in the same frame
+                        // the rows land.
+                        if (mLoading != null) {
+                            mLoading.setVisibility(View.GONE);
+                        }
                         mAllApps.clear();
                         mAllApps.addAll(loaded);
                         applyFilter();

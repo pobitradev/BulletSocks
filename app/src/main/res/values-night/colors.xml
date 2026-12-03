@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- BulletSocks palette — v1.11 Astryx reskin (DARK / Night values,
+     the app default). Same token names as values/colors.xml; the
+     values are the ProxyPulse website's Astryx theme-neutral dark
+     tokens (styles.css v6.22, :root default): body #1B1B1B, surface
+     #262626, raised #303030, inset #1B1B1B, white-10% bezel lines,
+     muted-tint badges, flat neutral selection pill, and the vivid
+     green #00E07F reserved for Valid/connected state meanings and
+     for primary-button TEXT + border only — never a filled action
+     slab (v1.16). Selected by util/ThemeStore forcing
+     the night configuration unless Day mode is chosen. -->
+<resources>
+    <color name="pp_bg">#1B1B1B</color>
+    <color name="pp_surface">#262626</color>
+    <!-- v1.21: sticky Home header surface at ~98% opacity. -->
+    <color name="pp_surface_sticky">#FA262626</color>
+    <color name="pp_subcard">#303030</color>
+    <color name="pp_inner">#1B1B1B</color>
+    <color name="pp_line">#1AFFFFFF</color>
+    <color name="pp_line_soft">#0FFFFFFF</color>
+    <color name="pp_rim_top">#14FFFFFF</color>
+    <color name="pp_rim_mid">#0FFFFFFF</color>
+    <color name="pp_rim_bottom">#08FFFFFF</color>
+    <color name="pp_rim_top_pressed">#1FFFFFFF</color>
+    <color name="pp_rim_mid_pressed">#14FFFFFF</color>
+    <color name="pp_rim_bottom_pressed">#0FFFFFFF</color>
+    <color name="pp_text">#FFFFFF</color>
+    <color name="pp_text_secondary">#9E9E9E</color>
+    <color name="pp_muted">#919191</color>
+    <color name="pp_brand">#E2E2E2</color>
+    <color name="pp_brand_text">#6D9CFE</color>
+    <color name="pp_cta">#00E07F</color>
+    <color name="pp_cta_pressed">#2EE892</color>
+    <!-- v1.16 primary-button treatment: NO vivid fill any more —
+         the button is surface + muted-green-tint border + green
+         text (see drawable/green_btn.xml). Text is pp_cta itself
+         on the dark surface; the borders are the same green at
+         reduced alpha so they read as a muted tint, not a slab. -->
+    <color name="pp_btn_text">#00E07F</color>
+    <color name="pp_btn_border">#6600E07F</color>
+    <color name="pp_btn_border_pressed">#9900E07F</color>
+    <color name="pp_cta_ink">#02120A</color>
+    <color name="pp_cta_glow">#4D00E07F</color>
+    <color name="pp_red">#FF705D</color>
+    <color name="pp_state_on">#00E07F</color>
+    <color name="pp_state_on_light">#3BF0A0</color>
+    <color name="pp_state_on_deep">#00C96F</color>
+    <color name="pp_state_on_rim">#8CFFC9</color>
+    <color name="pp_state_off">#FF705D</color>
+    <color name="pp_state_off_glow">#38FF705D</color>
+    <!-- v1.13 Home glow steps: soft diffused halo around the
+         connect circle (centre -> mid -> transparent hue). -->
+    <color name="pp_state_on_glow1">#6B00E07F</color>
+    <color name="pp_state_on_glow2">#2900E07F</color>
+    <color name="pp_state_on_glow0">#0000E07F</color>
+    <color name="pp_state_off_glow1">#6BFF705D</color>
+    <color name="pp_state_off_glow0">#00FF705D</color>
+    <color name="pp_pos">#90CA90</color>
+    <color name="pp_low">#A3C14A</color>
+    <color name="pp_amber">#FFCE2F</color>
+    <color name="pp_tint_green_bg">#2B422B</color>
+    <color name="pp_tint_green_tx">#90CA90</color>
+    <color name="pp_tint_blue_bg">#253C5A</color>
+    <color name="pp_tint_blue_tx">#A1CAFF</color>
+    <color name="pp_tint_red_bg">#4A2B2B</color>
+    <color name="pp_tint_red_tx">#F1A9A5</color>
+    <color name="pp_tint_amber_bg">#453A1E</color>
+    <color name="pp_tint_amber_tx">#FFCE2F</color>
+    <color name="pp_tint_lime_bg">#37401E</color>
+    <color name="pp_tint_lime_tx">#C9DC8A</color>
+    <color name="pp_tint_gray_bg">#303030</color>
+    <color name="pp_tint_gray_tx">#D4D4D4</color>
+    <color name="pp_sel_bg">#4D923446</color>
+    <color name="pp_sel_text">#F0C9D1</color>
+    <color name="pp_sel_border">#8ACE6A80</color>
+    <color name="pp_pick">#303030</color>
+    <color name="pp_pick_ink">#FFFFFF</color>
+    <color name="pp_focus">#8C6D9CFE</color>
+</resources>

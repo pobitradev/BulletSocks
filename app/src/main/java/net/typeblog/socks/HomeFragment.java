@@ -10,17 +10,23 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.ServiceConnection;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.graphics.Color;
 import android.net.VpnService;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Process;
 import android.text.InputType;
+import android.text.TextUtils;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageButton;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.Switch;
@@ -30,8 +36,12 @@ import android.widget.Toast;
 import net.typeblog.socks.util.Profile;
 import net.typeblog.socks.util.ProfileManager;
 import net.typeblog.socks.util.ProxyParser;
+import net.typeblog.socks.util.ThemeStore;
+import net.typeblog.socks.util.ThemeTransition;
 import net.typeblog.socks.util.Utility;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -41,9 +51,11 @@ import java.util.Locale;
  * connect button — inside the blue brand palette). The front owns the
  * connect control, the current-proxy card (rich live details; tapping
  * it opens the proxy editor for server / port / auth), Paste, Scan QR,
- * the profile quick-switch list, the Apps-without-proxy entry and the
- * Per-app Proxy switch. Every option lives in exactly one place: what
- * is here is NOT repeated in SettingsFragment.
+ * the profile quick-switch list and the Apps-without-proxy entry
+ * (v1.21: the Per-app Proxy ON/OFF switch is removed — the bypass
+ * list is always live and is the single control). Every option lives
+ * in exactly one place: what is here is NOT repeated in
+ * SettingsFragment.
  *
  * This is a pure front-end over the existing machinery — profiles live
  * in ProfileManager/Profile exactly as before, connecting goes through
@@ -61,9 +73,39 @@ public class HomeFragment extends Fragment {
     private TextView mServer, mProfileName, mDetAuth, mDetUdp, mDetRoute,
             mDetApps, mStatus, mStatusSub, mTimer;
     private View mDot, mRowApps;
+    private LinearLayout mAppsStrip;
     private ImageButton mConnect;
+    // v1.13: connection-state polish — the glow layer behind the
+    // connect button, the header logo and the "Socks" wordmark
+    // half all follow the same selected state as the button.
+    private View mGlow;
+    private ImageView mLogo;
+    private TextView mWordSocks;
     private LinearLayout mProfileList;
-    private Switch mSwPerApp;
+    // v1.21: the sticky premium header + the scroll view under it
+    // (the header's soft shadow appears only while content is
+    // scrolled beneath it — see onCreateView).
+    private View mHeader;
+    private ScrollView mHomeScroll;
+    private boolean mHeaderElevated;
+    // v1.15: the header's second glass button is the THEME button
+    // (the v1.14 segmented row is removed at Pobitra's order; the
+    // header QR button is gone too — Scan QR lives in the big
+    // button below, de-dup). v1.16: its icon reflects the current
+    // ThemeStore mode and ONE tap toggles Dark ↔ Light (the
+    // picker menu is gone).
+    private ImageButton mHeaderTheme;
+    // v1.15: the collapsible Profiles section at the bottom of
+    // Home — everything the removed Profiles tab held (proxy
+    // profile management), reading the same ProfileManager.
+    // v1.22: the UA profile list that also lived here is gone —
+    // the section's User Agent part is ONE row opening the
+    // browser's User Agent screen (UA picking lives in exactly
+    // one place).
+    private View mProfilesBody;
+    private ImageView mProfilesChev;
+    private LinearLayout mHomeProfList;
+    private boolean mProfilesExpanded;
 
     private IVpnService mBinder;
     private boolean mBound = false;
@@ -111,10 +153,66 @@ public class HomeFragment extends Fragment {
         mStatusSub = root.findViewById(R.id.home_status_sub);
         mTimer = root.findViewById(R.id.home_timer);
         mRowApps = root.findViewById(R.id.row_apps);
+        mAppsStrip = root.findViewById(R.id.home_apps_strip);
         mDot = root.findViewById(R.id.status_dot);
         mConnect = root.findViewById(R.id.btn_connect);
+        mGlow = root.findViewById(R.id.home_glow);
+        mLogo = root.findViewById(R.id.home_logo);
+        mWordSocks = root.findViewById(R.id.home_word_socks);
         mProfileList = root.findViewById(R.id.profile_list);
-        mSwPerApp = root.findViewById(R.id.sw_perapp_home);
+        mHeaderTheme = root.findViewById(R.id.btn_header_theme);
+        // v1.21: sticky header shadow — flat while the screen is
+        // at rest at the top, a soft elevation as soon as content
+        // scrolls beneath the pinned header.
+        mHeader = root.findViewById(R.id.home_header);
+        mHomeScroll = root.findViewById(R.id.home_scroll);
+        if (mHeader != null && mHomeScroll != null) {
+            mHomeScroll.getViewTreeObserver()
+                    .addOnScrollChangedListener(() -> {
+                        boolean scrolled = mHomeScroll.getScrollY() > 0;
+                        if (scrolled != mHeaderElevated) {
+                            mHeaderElevated = scrolled;
+                            mHeader.animate()
+                                    .translationZ(scrolled ? dp(8) : 0f)
+                                    .setDuration(150)
+                                    .start();
+                        }
+                    });
+        }
+        // v1.16: ONE tap flips Dark ↔ Light — no picker menu, no
+        // System mode (Pobitra's order). The spread animation
+        // (ThemeTransition) fires from this button.
+        mHeaderTheme.setOnClickListener(v -> {
+            if (getActivity() == null) {
+                return;
+            }
+            int next = ThemeStore.getMode(getActivity())
+                    == ThemeStore.MODE_LIGHT
+                    ? ThemeStore.MODE_DARK : ThemeStore.MODE_LIGHT;
+            ThemeTransition.switchMode(getActivity(), next, v);
+        });
+        refreshHeaderThemeIcon();
+
+        // v1.15: the collapsible Profiles section (bottom of Home).
+        mProfilesBody = root.findViewById(R.id.home_profiles_body);
+        mProfilesChev = root.findViewById(R.id.home_profiles_chev);
+        mHomeProfList = root.findViewById(R.id.home_prof_list);
+        root.findViewById(R.id.home_profiles_header).setOnClickListener(v -> {
+            mProfilesExpanded = !mProfilesExpanded;
+            mProfilesBody.setVisibility(mProfilesExpanded
+                    ? View.VISIBLE : View.GONE);
+            mProfilesChev.setRotation(mProfilesExpanded ? 90f : 0f);
+            if (mProfilesExpanded) {
+                refreshHomeProfiles();
+            }
+        });
+        root.findViewById(R.id.home_prof_add).setOnClickListener(v -> addProfile());
+        root.findViewById(R.id.home_prof_del).setOnClickListener(v -> chooseDeleteProfile());
+        root.findViewById(R.id.home_ua_open).setOnClickListener(v -> {
+            if (getActivity() instanceof MainActivity) {
+                ((MainActivity) getActivity()).openBrowserUaPicker();
+            }
+        });
 
         mConnect.setOnClickListener(v -> {
             if (mStarting || mStopping) {
@@ -127,7 +225,6 @@ public class HomeFragment extends Fragment {
             }
         });
         root.findViewById(R.id.btn_header_restart).setOnClickListener(v -> restartApp());
-        root.findViewById(R.id.btn_header_qr).setOnClickListener(v -> launchScanner());
         root.findViewById(R.id.btn_scan).setOnClickListener(v -> launchScanner());
         root.findViewById(R.id.btn_paste).setOnClickListener(v -> pasteProxy());
         root.findViewById(R.id.hero_card).setOnClickListener(v -> editProxy());
@@ -136,13 +233,11 @@ public class HomeFragment extends Fragment {
             i.putExtra(AppPickerActivity.EXTRA_PROFILE, mProfile.getName());
             startActivity(i);
         });
-        // The quick toggle writes the same Profile key directly.
-        // Profile setters are idempotent, so the programmatic setChecked
-        // in refreshProfileUi() firing this is harmless.
-        mSwPerApp.setOnCheckedChangeListener((b, checked) -> {
-            mProfile.setIsPerApp(checked);
-            applyAppsRowState();
-        });
+        // v1.21: the Per-app Proxy ON/OFF switch is GONE (Pobitra's
+        // order) — the bypass list is always live: no apps picked
+        // means everything rides the tunnel, picked apps bypass.
+        // Utility.startVpn forces the engine into bypass mode with
+        // the current list, so there is no flag left to toggle.
 
         refreshProfileUi();
         return root;
@@ -154,6 +249,10 @@ public class HomeFragment extends Fragment {
         // The settings screen may have edited the profile meanwhile.
         mProfile = mManager.getDefault();
         refreshProfileUi();
+        refreshHeaderThemeIcon();
+        if (mProfilesExpanded) {
+            refreshHomeProfiles();
+        }
         checkState();
         mHandler.post(mPoll);
     }
@@ -162,12 +261,162 @@ public class HomeFragment extends Fragment {
     public void onHiddenChanged(boolean hidden) {
         super.onHiddenChanged(hidden);
         if (!hidden && mManager != null && mProfileList != null) {
-            // Tab switches are hide/show: the Profiles tab may have
+            // Tab switches are hide/show: another screen may have
             // switched the current profile while Home was hidden.
             mProfile = mManager.getDefault();
             refreshProfileUi();
+            refreshHeaderThemeIcon();
+            if (mProfilesExpanded) {
+                refreshHomeProfiles();
+            }
             checkState();
         }
+    }
+
+    // ------------------------------------------------------------ theme
+
+    /** The header theme button's face reflects the CURRENT mode:
+     *  sun for Light, moon for Dark (the v1.13 drawables; the auto
+     *  glyph went with MODE_SYSTEM in v1.16). One tap on the button
+     *  toggles to the other mode via ThemeTransition. */
+    private void refreshHeaderThemeIcon() {
+        if (mHeaderTheme == null || getActivity() == null) {
+            return;
+        }
+        int mode = ThemeStore.getMode(getActivity());
+        mHeaderTheme.setImageResource(mode == ThemeStore.MODE_LIGHT
+                ? R.drawable.ic_v_sun
+                : R.drawable.ic_v_moon);
+    }
+
+    // ------------------------------------- profiles section (v1.15)
+
+    /** Render the proxy profile list of the collapsible Profiles
+     *  section (the removed Profiles tab's list, same
+     *  home_profile_row presentation). Called when the section is
+     *  expanded and whenever Home resurfaces with it open. The
+     *  section's User Agent row is static (v1.22) and needs no
+     *  rendering. */
+    private void refreshHomeProfiles() {
+        if (getActivity() == null || mManager == null) {
+            return;
+        }
+        // --- proxy profiles ---
+        if (mHomeProfList != null) {
+            mHomeProfList.removeAllViews();
+            LayoutInflater inflater = LayoutInflater.from(getActivity());
+            String current = mManager.getDefault().getName();
+            String[] names = mManager.getProfiles();
+            for (int i = 0; i < names.length; i++) {
+                final String name = names[i];
+                Profile p = mManager.getProfile(name);
+                if (p == null) {
+                    continue;
+                }
+                View row = inflater.inflate(R.layout.home_profile_row, mHomeProfList, false);
+                TextView badge = row.findViewById(R.id.row_badge);
+                TextView title = row.findViewById(R.id.row_name);
+                TextView sub = row.findViewById(R.id.row_sub);
+                View check = row.findViewById(R.id.row_check);
+                View chev = row.findViewById(R.id.row_chev);
+                badge.setText(initials(name));
+                title.setText(name);
+                sub.setText(String.format(Locale.US, "%s:%d", p.getServer(), p.getPort()));
+                boolean isCurrent = name.equals(current);
+                check.setVisibility(isCurrent ? View.VISIBLE : View.GONE);
+                chev.setVisibility(isCurrent ? View.GONE : View.VISIBLE);
+                row.setOnClickListener(v -> {
+                    if (!name.equals(mManager.getDefault().getName())) {
+                        mManager.switchDefault(name);
+                        mProfile = mManager.getDefault();
+                        refreshProfileUi();
+                        refreshHomeProfiles();
+                    }
+                });
+                mHomeProfList.addView(row);
+                if (i < names.length - 1) {
+                    View divider = new View(getActivity());
+                    LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                            ViewGroup.LayoutParams.MATCH_PARENT, 1);
+                    dlp.setMargins(dp(68), 0, 0, 0);
+                    divider.setLayoutParams(dlp);
+                    divider.setBackgroundColor(
+                            getResources().getColor(R.color.pp_line_soft));
+                    mHomeProfList.addView(divider);
+                }
+            }
+        }
+    }
+
+    // Proxy profile add/delete — the removed Profiles tab's flows,
+    // unchanged (same dialogs, same ProfileManager calls).
+    private void addProfile() {
+        final EditText e = new EditText(getActivity());
+        e.setSingleLine(true);
+        e.setInputType(InputType.TYPE_CLASS_TEXT);
+        e.setBackgroundResource(R.drawable.pp_input_bg);
+        int pad = dp(12);
+        e.setPadding(pad, pad, pad, pad);
+        e.setTextColor(getResources().getColor(R.color.pp_text));
+        e.setTextSize(16);
+
+        FrameLayout wrap = new FrameLayout(getActivity());
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        int side = dp(20);
+        lp.setMargins(side, dp(8), side, dp(4));
+        e.setLayoutParams(lp);
+        wrap.addView(e);
+
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.prof_add)
+                .setView(wrap)
+                .setPositiveButton(android.R.string.ok, (d, which) -> {
+                    String name = e.getText().toString().trim();
+                    if (!TextUtils.isEmpty(name)) {
+                        Profile p = mManager.addProfile(name);
+                        if (p != null) {
+                            refreshHomeProfiles();
+                            return;
+                        }
+                    }
+                    Toast.makeText(getActivity(),
+                            String.format(getString(R.string.err_add_prof), name),
+                            Toast.LENGTH_SHORT).show();
+                })
+                .setNegativeButton(android.R.string.cancel, (d, which) -> {
+                })
+                .create().show();
+    }
+
+    private void chooseDeleteProfile() {
+        final String[] names = mManager.getProfiles();
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.prof_del)
+                .setItems(names, (d, which) -> confirmDeleteProfile(names[which]))
+                .setNegativeButton(android.R.string.cancel, (d, which) -> {
+                })
+                .create().show();
+    }
+
+    private void confirmDeleteProfile(final String name) {
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.prof_del)
+                .setMessage(String.format(getString(R.string.prof_del_confirm), name))
+                .setPositiveButton(android.R.string.ok, (d, which) -> {
+                    if (!mManager.removeProfile(name)) {
+                        Toast.makeText(getActivity(),
+                                getString(R.string.err_del_prof, name),
+                                Toast.LENGTH_SHORT).show();
+                    } else {
+                        mProfile = mManager.getDefault();
+                        refreshProfileUi();
+                        refreshHomeProfiles();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, (d, which) -> {
+                })
+                .create().show();
     }
 
     @Override
@@ -227,20 +476,83 @@ public class HomeFragment extends Fragment {
         mDetRoute.setText(routeLabel(mProfile.getRoute()));
         mDetApps.setText(String.valueOf(countApps(mProfile)));
 
-        mSwPerApp.setChecked(mProfile.isPerApp());
-        applyAppsRowState();
         rebuildProfileRows();
+        refreshAppsStrip();
     }
 
-    /** The picker entry only makes sense while per-app proxy is on —
-     *  same dependency the old Settings Apps group enforced. */
-    private void applyAppsRowState() {
-        if (mRowApps == null || mProfile == null) {
+    /** v1.17: the "Apps without proxy" row shows WHICH apps are
+     *  bypassed — up to 3 launcher icons + names, then a "+N"
+     *  count for the rest. Runs from refreshProfileUi(), so it is
+     *  current on first show, on return from the picker (onResume)
+     *  and on profile switches. Apps uninstalled since they were
+     *  picked are skipped. With none selected the strip hides and
+     *  the row keeps its plain subtitle, exactly as before. */
+    private void refreshAppsStrip() {
+        if (mAppsStrip == null || mProfile == null || getActivity() == null) {
             return;
         }
-        boolean enabled = mProfile.isPerApp();
-        mRowApps.setEnabled(enabled);
-        mRowApps.setAlpha(enabled ? 1.0f : 0.45f);
+        mAppsStrip.removeAllViews();
+        List<String> pkgs = new ArrayList<>();
+        String list = mProfile.getAppList();
+        if (list != null) {
+            for (String s : list.split("\n")) {
+                if (!s.trim().isEmpty()) {
+                    pkgs.add(s.trim());
+                }
+            }
+        }
+        if (pkgs.isEmpty()) {
+            mAppsStrip.setVisibility(View.GONE);
+            return;
+        }
+        PackageManager pm = getActivity().getPackageManager();
+        LayoutInflater inflater = LayoutInflater.from(getActivity());
+        int shown = 0;
+        int resolved = 0;
+        for (String pkg : pkgs) {
+            ApplicationInfo info;
+            try {
+                info = pm.getApplicationInfo(pkg, 0);
+            } catch (Exception e) {
+                continue; // Uninstalled since it was picked.
+            }
+            resolved++;
+            if (shown >= 3) {
+                continue;
+            }
+            View chip = inflater.inflate(R.layout.home_app_chip, mAppsStrip, false);
+            ImageView icon = chip.findViewById(R.id.chip_icon);
+            TextView label = chip.findViewById(R.id.chip_label);
+            try {
+                icon.setImageDrawable(pm.getApplicationIcon(info));
+            } catch (Exception ignored) {
+                // Label still identifies the app.
+            }
+            CharSequence name = pm.getApplicationLabel(info);
+            label.setText(name != null ? name : pkg);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            if (shown > 0) {
+                lp.setMarginStart(dp(10));
+            }
+            chip.setLayoutParams(lp);
+            mAppsStrip.addView(chip);
+            shown++;
+        }
+        if (resolved > shown) {
+            TextView more = new TextView(getActivity());
+            more.setText("+" + (resolved - shown));
+            more.setTextColor(getResources().getColor(R.color.pp_text_secondary));
+            more.setTextSize(12);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+            lp.setMarginStart(dp(8));
+            more.setLayoutParams(lp);
+            mAppsStrip.addView(more);
+        }
+        mAppsStrip.setVisibility(resolved > 0 ? View.VISIBLE : View.GONE);
     }
 
     private String routeLabel(String value) {
@@ -329,17 +641,121 @@ public class HomeFragment extends Fragment {
         box.addView(editorLabel(R.string.auth_password));
         final EditText fPass = editorField(mProfile.getPassword(),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
-        box.addView(fPass);
+        // Show/hide eye pinned to the end of the password field (v2.0).
+        // The field keeps its own background, text style and behaviour;
+        // the wrapper only takes over the field's layout params so the
+        // toggle can overlay the field's end. Toggle state is a local:
+        // nothing persists, every dialog open starts hidden.
+        FrameLayout passWrap = new FrameLayout(getActivity());
+        passWrap.setLayoutParams((LinearLayout.LayoutParams) fPass.getLayoutParams());
+        fPass.setLayoutParams(new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        fPass.setPadding(dp(12), dp(12), dp(46), dp(12));
+        passWrap.addView(fPass);
+        final ImageButton eyeBtn = new ImageButton(getActivity());
+        eyeBtn.setImageResource(R.drawable.ic_v_eye);
+        eyeBtn.setBackgroundColor(Color.TRANSPARENT);
+        eyeBtn.setContentDescription(getString(R.string.auth_password_show));
+        FrameLayout.LayoutParams eyeLp = new FrameLayout.LayoutParams(dp(40), dp(40),
+                android.view.Gravity.END | android.view.Gravity.CENTER_VERTICAL);
+        eyeLp.setMarginEnd(dp(4));
+        eyeBtn.setLayoutParams(eyeLp);
+        eyeBtn.setPadding(dp(8), dp(8), dp(8), dp(8));
+        passWrap.addView(eyeBtn);
+        box.addView(passWrap);
+
+        final boolean[] passShown = {false};
+        eyeBtn.setOnClickListener(v -> {
+            passShown[0] = !passShown[0];
+            int selStart = fPass.getSelectionStart();
+            int selEnd = fPass.getSelectionEnd();
+            fPass.setInputType(passShown[0]
+                    ? InputType.TYPE_CLASS_TEXT
+                            | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                    : InputType.TYPE_CLASS_TEXT
+                            | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+            eyeBtn.setImageResource(passShown[0]
+                    ? R.drawable.ic_v_eye_off : R.drawable.ic_v_eye);
+            eyeBtn.setContentDescription(getString(passShown[0]
+                    ? R.string.auth_password_hide : R.string.auth_password_show));
+            if (selStart >= 0) {
+                fPass.setSelection(selStart, selEnd);
+            }
+        });
 
         Runnable applyAuth = () -> {
             boolean on = swAuth.isChecked();
             fUser.setEnabled(on);
             fPass.setEnabled(on);
+            eyeBtn.setEnabled(on);
             fUser.setAlpha(on ? 1.0f : 0.45f);
             fPass.setAlpha(on ? 1.0f : 0.45f);
+            eyeBtn.setAlpha(on ? 1.0f : 0.45f);
         };
         swAuth.setOnCheckedChangeListener((b, checked) -> applyAuth.run());
         applyAuth.run();
+
+        // v1.9: Paste button at the very TOP of the dialog (above
+        // the auth row). One tap reads the clipboard and runs the
+        // same ProxyParser as Home's Paste button and the settings
+        // screen's, then fills THIS dialog's fields — nothing is
+        // written to the profile until OK. A failed parse shows
+        // the usual toast and leaves every field untouched.
+        LinearLayout pasteBtn = new LinearLayout(getActivity());
+        pasteBtn.setOrientation(LinearLayout.HORIZONTAL);
+        pasteBtn.setGravity(android.view.Gravity.CENTER);
+        pasteBtn.setBackgroundResource(R.drawable.glass_btn);
+        pasteBtn.setPadding(dp(12), dp(12), dp(12), dp(12));
+        LinearLayout.LayoutParams pasteLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pasteLp.setMargins(0, 0, 0, dp(14));
+        pasteBtn.setLayoutParams(pasteLp);
+        ImageView pasteIcon = new ImageView(getActivity());
+        pasteIcon.setImageResource(R.drawable.ic_v_paste);
+        pasteIcon.setContentDescription(getString(R.string.home_paste));
+        pasteIcon.setLayoutParams(new LinearLayout.LayoutParams(dp(22), dp(22)));
+        pasteBtn.addView(pasteIcon);
+        TextView pasteLabel = new TextView(getActivity());
+        pasteLabel.setText(R.string.home_paste);
+        pasteLabel.setTextColor(getResources().getColor(R.color.pp_text));
+        pasteLabel.setTextSize(14);
+        pasteLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        LinearLayout.LayoutParams pasteLabelLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        pasteLabelLp.setMarginStart(dp(8));
+        pasteLabel.setLayoutParams(pasteLabelLp);
+        pasteBtn.addView(pasteLabel);
+        pasteBtn.setOnClickListener(v -> {
+            String text = null;
+            ClipboardManager cm = (ClipboardManager) getActivity()
+                    .getSystemService(Context.CLIPBOARD_SERVICE);
+            if (cm != null && cm.hasPrimaryClip() && cm.getPrimaryClip() != null
+                    && cm.getPrimaryClip().getItemCount() > 0) {
+                CharSequence cs = cm.getPrimaryClip().getItemAt(0).getText();
+                if (cs != null) {
+                    text = cs.toString();
+                }
+            }
+            ProxyParser.Result r = ProxyParser.parse(text);
+            if (r == null) {
+                Toast.makeText(getActivity(), R.string.paste_fail,
+                        Toast.LENGTH_LONG).show();
+                return;
+            }
+            fServer.setText(r.host);
+            fServer.setSelection(fServer.getText().length());
+            fPort.setText(String.valueOf(r.port));
+            if (r.hasAuth()) {
+                fUser.setText(r.username != null ? r.username : "");
+                fPass.setText(r.password != null ? r.password : "");
+            }
+            // Fires applyAuth, enabling/disabling the auth fields.
+            swAuth.setChecked(r.hasAuth());
+            Toast.makeText(getActivity(),
+                    getString(R.string.paste_ok, r.host, r.port),
+                    Toast.LENGTH_SHORT).show();
+        });
+        box.addView(pasteBtn, 0);
 
         ScrollView scroll = new ScrollView(getActivity());
         scroll.addView(box);
@@ -349,12 +765,16 @@ public class HomeFragment extends Fragment {
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, (d, which) -> {
                     mProfile.setServer(fServer.getText().toString());
-                    // Same rejection as the old port editor: an empty or
-                    // unparseable port simply keeps the previous value.
+                    // Same rejection as the old port editor: an empty,
+                    // unparseable or out-of-range port simply keeps the
+                    // previous value.
                     String portText = fPort.getText().toString().trim();
                     if (!portText.isEmpty()) {
                         try {
-                            mProfile.setPort(Integer.parseInt(portText));
+                            int port = Integer.parseInt(portText);
+                            if (port >= 1 && port <= 65535) {
+                                mProfile.setPort(port);
+                            }
                         } catch (NumberFormatException ignored) {
                         }
                     }
@@ -409,7 +829,8 @@ public class HomeFragment extends Fragment {
                         ViewGroup.LayoutParams.MATCH_PARENT, 1);
                 dlp.setMargins(dp(68), 0, 0, 0);
                 divider.setLayoutParams(dlp);
-                divider.setBackgroundColor(0x14EAF2FF);
+                divider.setBackgroundColor(
+                        getResources().getColor(R.color.pp_line_soft));
                 mProfileList.addView(divider);
             }
         }
@@ -532,6 +953,21 @@ public class HomeFragment extends Fragment {
         }
 
         mConnect.setSelected(mRunning);
+        // v1.13: the glow halo, the header logo and the "Socks"
+        // wordmark half take the SAME selected state, so the
+        // whole Home state language flips at once — green glow +
+        // green mark + green "Socks" when connected, red when
+        // not. The selectors (connect_glow / logo_state /
+        // wordmark_state) do the colour work.
+        if (mGlow != null) {
+            mGlow.setSelected(mRunning);
+        }
+        if (mLogo != null) {
+            mLogo.setSelected(mRunning);
+        }
+        if (mWordSocks != null) {
+            mWordSocks.setSelected(mRunning);
+        }
         mDot.setBackgroundResource(mRunning ? R.drawable.dot_on : R.drawable.dot_off);
 
         if (mRunning) {

@@ -68,6 +68,104 @@
             </LinearLayout>
         </LinearLayout>
 
+        <!-- ================= APPEARANCE (v1.11; v1.16) =========
+             The app's ONE theme setting: a two-segment Dark |
+             Light control (pill_track + pill_on, the Astryx
+             segmented grammar). v1.16 removed the three-option
+             picker and MODE_SYSTEM (Pobitra: one tap, two modes,
+             no menu). Written by SettingsFragment through
+             util/ThemeTransition to util/ThemeStore; activities
+             apply it in attachBaseContext. The Home header's
+             theme button is the same setting's second face (a
+             one-tap toggle). Segment faces are painted from code
+             (refreshThemeSegments); the XML below paints the Dark
+             default. -->
+        <TextView
+            style="@style/PpSectionHeader"
+            android:text="@string/appearance" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/glass_card"
+            android:clipToOutline="true"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="52dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="12dp"
+                android:paddingTop="10dp"
+                android:paddingBottom="10dp">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/theme_day_mode"
+                        android:textColor="@color/pp_text"
+                        android:textSize="16sp" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="@string/theme_day_mode_sum"
+                        android:textColor="@color/pp_muted"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/seg_theme"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pill_track"
+                    android:orientation="horizontal"
+                    android:padding="3dp">
+
+                    <TextView
+                        android:id="@+id/seg_theme_dark"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/pill_on"
+                        android:gravity="center"
+                        android:minWidth="58dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
+                        android:text="@string/theme_dark"
+                        android:textColor="@color/pp_pick_ink"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/seg_theme_light"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center"
+                        android:minWidth="58dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:paddingTop="6dp"
+                        android:paddingBottom="6dp"
+                        android:text="@string/theme_light"
+                        android:textColor="@color/pp_muted"
+                        android:textSize="13sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
         <!-- ================= ADVANCED ================= -->
         <TextView
             style="@style/PpSectionHeader"

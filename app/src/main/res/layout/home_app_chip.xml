@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.17: one bypassed-app chip on the Home "Apps without proxy"
+     row: launcher icon + app name. Built programmatically by
+     HomeFragment.refreshAppsStrip() (up to 3 chips + a "+N" label). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <ImageView
+        android:id="@+id/chip_icon"
+        android:layout_width="20dp"
+        android:layout_height="20dp"
+        android:contentDescription="@null" />
+
+    <TextView
+        android:id="@+id/chip_label"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="5dp"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:maxWidth="96dp"
+        android:textColor="@color/pp_text_secondary"
+        android:textSize="12sp" />
+
+</LinearLayout>

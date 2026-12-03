@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Facebook "f" glyph (category card), filled, 24dp grid. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/pp_text"
+        android:pathData="M13.6,22 L13.6,13.6 L16.4,13.6 L16.9,10.3 L13.6,10.3 L13.6,8.2 C13.6,7.3 13.9,6.6 15.2,6.6 L17,6.6 L17,3.7 C16.7,3.6 15.6,3.5 14.2,3.5 C11.3,3.5 9.3,5.3 9.3,8.5 L9.3,10.3 L6.5,10.3 L6.5,13.6 L9.3,13.6 L9.3,22 Z" />
+</vector>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Selected card (v1.11 Astryx): the flat neutral selection —
+     raised "pick" surface + bezel line, radius 12. Selection is
+     neutral per the logical colour rule (green is state/primary
+     only); used by the UA category picker and active profile. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/pp_pick" />
+    <stroke android:width="1dp" android:color="@color/pp_line" />
+    <corners android:radius="12dp" />
+</shape>

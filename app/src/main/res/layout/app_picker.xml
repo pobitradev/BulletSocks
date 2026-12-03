@@ -57,5 +57,33 @@
             android:scrollbars="none"
             android:paddingTop="6dp"
             android:paddingBottom="6dp" />
+
+        <!-- Loading state (v1.14): the installed-apps list is
+             built on a background thread (AppPickerActivity.
+             loadApps); until it lands, this centred spinner +
+             label fills the card — an empty list read as "few or
+             no apps" while loading. Hidden from code the moment
+             the real list arrives. The spinner uses the theme's
+             blue accent (pp_brand_text), not the state green. -->
+        <LinearLayout
+            android:id="@+id/app_loading"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical">
+
+            <ProgressBar
+                android:layout_width="44dp"
+                android:layout_height="44dp"
+                android:indeterminateTint="@color/pp_brand_text" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="@string/app_loading"
+                android:textColor="@color/pp_muted"
+                android:textSize="13.5sp" />
+        </LinearLayout>
     </FrameLayout>
 </LinearLayout>

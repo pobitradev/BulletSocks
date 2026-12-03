@@ -1,0 +1,1843 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Browser tab: a built-in WebView browser riding the current
+     SOCKS proxy, with UA profiles. Seven sub-views live in this
+     one layout and are switched by BrowserFragment (v1.10 added
+     bookmarks, history, saved pages and browser settings to the
+     original browser / UA profile list / new-profile setup).
+
+     v1.5: the browser screen is rebuilt Via-style — the page is
+     full-bleed edge-to-edge (no card, no margins, no header card,
+     no hint text); the only chrome is a slim address bar on top
+     (status dot, URL field, page reload at its right end) and a
+     slim bottom toolbar (back / forward / Home / ☰ Menu). Every
+     other function lives in exactly one place — the ☰ menu sheet:
+     Find in page, the library tiles, and the connection status
+     line. (v1.13: UA control — current profile, quick random,
+     My Device, Match UA to IP, saved profiles — moves OUT of the
+     menu into the dedicated UA manager behind the toolbar's UA
+     button.)
+
+     v1.7 (Via study alignment + Pobitra's two additions):
+     - NO text is ever written onto the browser screen: the old
+       br_status message line is gone entirely. Every notice
+       (proxy auth, SSL errors, Match results…) is delivered only
+       through the single status line inside the ☰ menu.
+     - The menu's four actions are now a 2×2 icon+label GRID of
+       tiles (Via's menu is a grid panel), not full-width rows.
+     - Auto-hide on scroll (Via's "Scroll to hide/show"): the
+       address bar and bottom toolbar slide away while the page
+       scrolls down, and the activity's tab bar hides with them,
+       so the page becomes truly full-screen. BrowserWebView
+       reports the scroll; BrowserFragment drives the bars. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/bg_glow">
+
+    <!-- ================= Browser (v1.5) ================= -->
+    <FrameLayout
+        android:id="@+id/br_main"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:orientation="vertical">
+
+            <!-- Slim address bar: tiny connection dot, URL field,
+                 page reload at the right end (reload lives only here) -->
+            <LinearLayout
+                android:id="@+id/br_topbar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/br_bar_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="6dp"
+                android:paddingTop="7dp"
+                android:paddingBottom="7dp">
+
+                <View
+                    android:id="@+id/br_status_dot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/dot_off" />
+
+                <!-- v1.12: the address field carries the QR scan
+                     button at its right corner (the only QR entry
+                     point in the browser); the field's end padding
+                     keeps typed text clear of it.
+                     v1.14: a Chrome-style site icon sits at the
+                     field's LEFT end (lock on HTTPS, info on HTTP);
+                     tapping it opens the site-info sheet. The
+                     field's start padding keeps typed text clear
+                     of it, symmetric with the QR end. -->
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1">
+
+                    <EditText
+                        android:id="@+id/br_address"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:background="@drawable/pp_input_bg"
+                        android:hint="@string/br_address_hint"
+                        android:imeOptions="actionGo"
+                        android:inputType="textUri"
+                        android:paddingStart="44dp"
+                        android:paddingEnd="44dp"
+                        android:paddingTop="8dp"
+                        android:paddingBottom="8dp"
+                        android:singleLine="true"
+                        android:textColor="@color/pp_text"
+                        android:textColorHint="@color/pp_muted"
+                        android:textSize="14sp" />
+
+                    <ImageButton
+                        android:id="@+id/br_site_icon"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_gravity="start|center_vertical"
+                        android:layout_marginStart="4dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/br_site_info"
+                        android:padding="7dp"
+                        android:src="@drawable/ic_v_lock" />
+
+                    <ImageButton
+                        android:id="@+id/br_qr_scan"
+                        android:layout_width="34dp"
+                        android:layout_height="34dp"
+                        android:layout_gravity="end|center_vertical"
+                        android:layout_marginEnd="4dp"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/br_scan_qr"
+                        android:padding="6dp"
+                        android:src="@drawable/ic_v_qr" />
+                </FrameLayout>
+
+                <ImageButton
+                    android:id="@+id/br_reload"
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_reload"
+                    android:src="@drawable/ic_v_reload" />
+
+                <!-- v1.14: the v1.13 theme button LEAVES this row —
+                     Pobitra found the corner cluttered ("শুধু
+                     Reload-ই থাকবে"). The app's theme control now
+                     lives on Home (segmented Dark · Light · System)
+                     and in Settings → Appearance; this corner keeps
+                     only the QR button (inside the field) and
+                     Reload. -->
+            </LinearLayout>
+
+            <ProgressBar
+                android:id="@+id/br_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="match_parent"
+                android:layout_height="2dp"
+                android:max="100"
+                android:progressTint="@color/pp_brand"
+                android:visibility="gone" />
+
+            <!-- Find-in-page bar (from the menu; hidden otherwise) -->
+            <LinearLayout
+                android:id="@+id/br_findbar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/br_bar_bg"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="6dp"
+                android:paddingTop="5dp"
+                android:paddingBottom="5dp"
+                android:visibility="gone">
+
+                <EditText
+                    android:id="@+id/br_find_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@drawable/pp_input_bg"
+                    android:hint="@string/br_find"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:paddingTop="7dp"
+                    android:paddingBottom="7dp"
+                    android:singleLine="true"
+                    android:textColor="@color/pp_text"
+                    android:textColorHint="@color/pp_muted"
+                    android:textSize="14sp" />
+
+                <TextView
+                    android:id="@+id/br_find_count"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:textColor="@color/pp_muted"
+                    android:textSize="12.5sp" />
+
+                <ImageButton
+                    android:id="@+id/br_find_prev"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_find_prev"
+                    android:src="@drawable/ic_v_arrow_up" />
+
+                <ImageButton
+                    android:id="@+id/br_find_next"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_find_next"
+                    android:src="@drawable/ic_v_arrow_down" />
+
+                <ImageButton
+                    android:id="@+id/br_find_close"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_close"
+                    android:src="@drawable/ic_v_close" />
+            </LinearLayout>
+
+            <!-- The page itself: full-bleed, edge to edge.
+                 v1.10: a real tab system — this container holds the
+                 ACTIVE tab's BrowserWebView; WebViews are created
+                 per tab in code (at most the active and previous
+                 tabs keep one alive) and swapped here on tab
+                 switches. BrowserWebView is a WebView subclass that
+                 forwards onScrollChanged for the v1.7 auto-hide.
+                 v1.15: pull-to-refresh — the wrapper carries the
+                 pull indicator (an Astryx-accent spinner, the same
+                 pp_brand_text accent as the IP Details loading
+                 state); BrowserFragment shows it only while a
+                 top-of-page pull reload is running. -->
+            <FrameLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1">
+
+                <FrameLayout
+                    android:id="@+id/br_web_container"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+
+                <ProgressBar
+                    android:id="@+id/br_pull"
+                    android:layout_width="30dp"
+                    android:layout_height="30dp"
+                    android:layout_gravity="top|center_horizontal"
+                    android:layout_marginTop="12dp"
+                    android:indeterminateTint="@color/pp_brand_text"
+                    android:visibility="gone" />
+            </FrameLayout>
+
+            <!-- Slim bottom toolbar: back / forward / home / tabs /
+                 UA / menu (v1.7: ☰ sits at the far end, Via-style;
+                 v1.10 adds the Tabs button with its open-tab count
+                 badge between Home and ☰; v1.13 inserts the
+                 dedicated UA button between Tabs and ☰ — UA control
+                 lives behind it alone now, and its corner badge
+                 shows the active UA category: FB / IG / A, or
+                 nothing for Default) -->
+            <LinearLayout
+                android:id="@+id/br_bottombar"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/br_bar_bg"
+                android:orientation="horizontal"
+                android:padding="4dp">
+
+                <ImageButton
+                    android:id="@+id/br_back"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_back"
+                    android:src="@drawable/ic_v_arrow_back" />
+
+                <ImageButton
+                    android:id="@+id/br_forward"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_forward"
+                    android:src="@drawable/ic_v_arrow_fwd" />
+
+                <ImageButton
+                    android:id="@+id/br_home_btn"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_home"
+                    android:src="@drawable/ic_v_home" />
+
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1">
+
+                    <ImageButton
+                        android:id="@+id/br_tabs_btn"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/br_tabs"
+                        android:src="@drawable/ic_v_tabs" />
+
+                    <TextView
+                        android:id="@+id/br_tabs_count"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="3dp"
+                        android:layout_marginEnd="10dp"
+                        android:background="@drawable/br_badge"
+                        android:minWidth="16dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:text="1"
+                        android:textAlignment="center"
+                        android:textColor="@color/pp_tint_gray_tx"
+                        android:textSize="10sp"
+                        android:textStyle="bold" />
+                </FrameLayout>
+
+                <!-- v1.13: the dedicated UA button — a labelled
+                     button (it is an option NAMED "UA"), with the
+                     active-category badge at its top corner, the
+                     Tabs count badge's twin. No badge = Default. -->
+                <FrameLayout
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1">
+
+                    <TextView
+                        android:id="@+id/br_ua_btn"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent"
+                        android:background="?android:attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/br_ua_manager"
+                        android:gravity="center"
+                        android:text="UA"
+                        android:textColor="@color/pp_text"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/br_ua_badge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_gravity="top|end"
+                        android:layout_marginTop="3dp"
+                        android:layout_marginEnd="6dp"
+                        android:background="@drawable/br_badge"
+                        android:minWidth="16dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:textAlignment="center"
+                        android:textColor="@color/pp_tint_gray_tx"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+                </FrameLayout>
+
+                <ImageButton
+                    android:id="@+id/br_menu_btn"
+                    android:layout_width="0dp"
+                    android:layout_height="44dp"
+                    android:layout_weight="1"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_menu"
+                    android:src="@drawable/ic_v_menu" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Menu scrim -->
+        <View
+            android:id="@+id/br_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#99000000"
+            android:visibility="gone" />
+
+        <!-- ☰ Menu sheet: every browser function, one place -->
+        <LinearLayout
+            android:id="@+id/br_menu_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/br_sheet_bg"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/br_menu"
+                    android:textColor="@color/pp_text"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/br_menu_close"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_close"
+                    android:src="@drawable/ic_v_close" />
+            </LinearLayout>
+
+
+
+            <!-- The actions as an icon+label grid — Via's menu is
+                 a grid panel, not a list (v1.7). Same ids for the
+                 original three actions; v1.10 grows the grid to the
+                 full Via-study action set (everything except
+                 adblock): page actions, library (bookmarks /
+                 history / saved pages / downloads) and browser
+                 settings. The grid scrolls inside the sheet so the
+                 header and the status line stay put. v1.13: the
+                 UA header row and the Match / UA-profiles tiles
+                 LEAVE the menu — UA control lives only behind the
+                 toolbar's UA button now — and the grid re-flows
+                 to 19 tiles. -->
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fadingEdge="none"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_find"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_find" android:src="@drawable/ic_v_search" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_find" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_bookmark_add"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_add_bookmark" android:src="@drawable/ic_v_bookmark_add" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_add_bookmark" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_bookmarks"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_bookmarks" android:src="@drawable/ic_v_bookmark" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_bookmarks" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_history"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_history" android:src="@drawable/ic_v_history" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_history" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_downloads"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_downloads" android:src="@drawable/ic_v_download" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_downloads" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_save"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_save_page" android:src="@drawable/ic_v_save" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_save_page" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_saved"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_saved_pages" android:src="@drawable/ic_v_copy" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_saved_pages" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_reader"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_reader" android:src="@drawable/ic_v_reader" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_reader" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_readaloud"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_read_aloud" android:src="@drawable/ic_v_speaker" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_read_aloud" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_translate"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_translate" android:src="@drawable/ic_v_globe" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_translate" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_source"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_view_source" android:src="@drawable/ic_v_code" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_view_source" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_shot"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_screenshot" android:src="@drawable/ic_v_camera" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_screenshot" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_desktop"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_desktop" android:src="@drawable/ic_v_desktop" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_desktop" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_incognito"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_incognito_tab" android:src="@drawable/ic_v_eye_off" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_incognito_tab" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_share"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_share" android:src="@drawable/ic_v_share" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_share" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_copy"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_copy_link" android:src="@drawable/ic_v_paste" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_copy_link" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_night"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_night" android:src="@drawable/ic_v_moon" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_night" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_fullscreen"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_fullscreen" android:src="@drawable/ic_v_expand" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_fullscreen" />
+                        </LinearLayout>
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:id="@+id/br_menu_settings"
+                            style="@style/BrMenuTile">
+                            <ImageView style="@style/BrMenuTileIcon" android:contentDescription="@string/br_settings_title" android:src="@drawable/ic_v_gear" />
+                            <TextView style="@style/BrMenuTileLabel" android:text="@string/br_settings_title" />
+                        </LinearLayout>
+
+                        <LinearLayout
+                            style="@style/BrMenuTile"
+                            android:visibility="invisible" />
+
+                        <LinearLayout
+                            style="@style/BrMenuTile"
+                            android:visibility="invisible" />
+                    </LinearLayout>
+                </LinearLayout>
+            </ScrollView>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/pp_divider" />
+
+            <!-- THE single status line (v1.7): connection state
+                 normally; the latest notice (proxy auth, SSL,
+                 Match result…) replaces it when one exists.
+                 Nothing is ever written on the browser screen. -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="6dp"
+                android:paddingBottom="4dp">
+
+                <View
+                    android:id="@+id/br_menu_dot"
+                    android:layout_width="8dp"
+                    android:layout_height="8dp"
+                    android:background="@drawable/dot_off" />
+
+                <TextView
+                    android:id="@+id/br_menu_conn"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/br_menu_direct"
+                    android:textColor="@color/pp_text_secondary"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Site-info sheet (v1.14): opens from the address bar's
+             site icon, Chrome-style. Same sheet language as the ☰
+             menu (br_sheet_bg, same margins, shares br_scrim) and
+             joins the same Back chain. Contents: the site icon +
+             host, a plain secure / not-secure line, the full URL,
+             and three contextual rows wired to the EXISTING
+             actions — Copy link, Desktop site (this tab), Add
+             bookmark. Nothing here is a second home for a setting;
+             these are per-page shortcuts, as in Chrome. -->
+        <LinearLayout
+            android:id="@+id/br_siteinfo_panel"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/br_sheet_bg"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="2dp">
+
+                <ImageView
+                    android:id="@+id/br_si_icon"
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:contentDescription="@string/br_site_info"
+                    android:src="@drawable/ic_v_lock" />
+
+                <TextView
+                    android:id="@+id/br_si_host"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:ellipsize="end"
+                    android:singleLine="true"
+                    android:textColor="@color/pp_text"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <ImageButton
+                    android:id="@+id/br_si_close"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_close"
+                    android:src="@drawable/ic_v_close" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/br_si_secure"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:textColor="@color/pp_text_secondary"
+                android:textSize="13sp" />
+
+            <TextView
+                android:id="@+id/br_si_url"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:textColor="@color/pp_muted"
+                android:textSize="12.5sp" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="4dp"
+                android:background="@drawable/pp_divider" />
+
+            <LinearLayout
+                android:id="@+id/br_si_copy"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/row_press"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@string/br_copy_link"
+                    android:src="@drawable/ic_v_copy" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/br_copy_link"
+                    android:textColor="@color/pp_text"
+                    android:textSize="14.5sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/br_si_desktop"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/row_press"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@string/br_desktop"
+                    android:src="@drawable/ic_v_desktop" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/br_desktop"
+                    android:textColor="@color/pp_text"
+                    android:textSize="14.5sp" />
+
+                <TextView
+                    android:id="@+id/br_si_desktop_state"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/pp_muted"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/br_si_bookmark"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="@drawable/row_press"
+                android:gravity="center_vertical"
+                android:minHeight="48dp"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp">
+
+                <ImageView
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:contentDescription="@string/br_add_bookmark"
+                    android:src="@drawable/ic_v_bookmark_add" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:text="@string/br_add_bookmark"
+                    android:textColor="@color/pp_text"
+                    android:textSize="14.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <!-- Tab switcher (v1.15): a BOTTOM SHEET over the shared
+             br_scrim, like the ☰ menu — Pobitra rejected the v1.10
+             full-screen overlay ("ফুল স্ক্রিন আসতেছে, দেখতে ভালো
+             লাগতেছে না"). Content-sized with the list's height
+             capped in code (~55% of the screen; the sheet tops out
+             around 78%). Cards keep title + host/URL + ×, the
+             active card highlighted, incognito marked. Header:
+             "Tabs" + Close all + an × (the other sheets' close
+             grammar, not a back arrow). ＋ New Tab sits at the
+             sheet's bottom in the standard green_btn treatment. -->
+        <LinearLayout
+            android:id="@+id/br_tabs_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/br_sheet_bg"
+            android:orientation="vertical"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="10dp"
+                android:paddingEnd="2dp">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/br_tabs"
+                    android:textColor="@color/pp_text"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/br_tabs_close_all"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/row_press"
+                    android:padding="8dp"
+                    android:text="@string/br_close_all_tabs"
+                    android:textColor="@color/pp_muted"
+                    android:textSize="13.5sp" />
+
+                <ImageButton
+                    android:id="@+id/br_tabs_close"
+                    android:layout_width="34dp"
+                    android:layout_height="34dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_close"
+                    android:src="@drawable/ic_v_close" />
+            </LinearLayout>
+
+            <ScrollView
+                android:id="@+id/br_tab_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:fadingEdge="none"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:id="@+id/br_tab_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="10dp"
+                    android:paddingTop="10dp" />
+            </ScrollView>
+
+            <TextView
+                android:id="@+id/br_tabs_new"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="10dp"
+                android:layout_marginTop="10dp"
+                android:background="@drawable/green_btn"
+                android:gravity="center"
+                android:paddingTop="15dp"
+                android:paddingBottom="15dp"
+                android:text="@string/br_new_tab"
+                android:textColor="@color/primary_btn_text"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <!-- Reader view (v1.15): the app's OWN reading surface —
+             the extracted article (title + text) rendered in
+             Astryx typography on pp_bg, so it follows Dark/Light
+             like every other screen. The old reader rewrote the
+             page in place with hardcoded white styling. Back (the
+             header arrow, the sheet Back chain) returns to the
+             full page, which was never modified. -->
+        <LinearLayout
+            android:id="@+id/br_reader_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/pp_bg"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="4dp">
+
+                <ImageButton
+                    android:id="@+id/br_reader_close"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_back"
+                    android:src="@drawable/ic_v_arrow_back" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/br_reader"
+                    android:textColor="@color/pp_text"
+                    android:textSize="18sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fadingEdge="none"
+                android:overScrollMode="never"
+                android:scrollbars="none">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingStart="20dp"
+                    android:paddingEnd="20dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="28dp">
+
+                    <TextView
+                        android:id="@+id/br_reader_title"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:textColor="@color/pp_text"
+                        android:textSize="22sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/br_reader_body"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:lineSpacingMultiplier="1.4"
+                        android:textColor="@color/pp_text_secondary"
+                        android:textSize="16.5sp" />
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+
+        <!-- View-source overlay (v1.10): the active page's HTML in
+             one selectable monospace block, fetched from inside the
+             page so it rides the same proxy path as the page. -->
+        <LinearLayout
+            android:id="@+id/br_source_overlay"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="@color/pp_bg"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingEnd="8dp"
+                android:paddingTop="12dp"
+                android:paddingBottom="4dp">
+
+                <ImageButton
+                    android:id="@+id/br_source_close"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:background="?android:attr/selectableItemBackgroundBorderless"
+                    android:contentDescription="@string/br_back"
+                    android:src="@drawable/ic_v_arrow_back" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/br_view_source"
+                    android:textColor="@color/pp_text"
+                    android:textSize="20sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <ScrollView
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:fadingEdge="none"
+                android:overScrollMode="never">
+
+                <TextView
+                    android:id="@+id/br_source_text"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:fontFamily="monospace"
+                    android:padding="14dp"
+                    android:textColor="@color/pp_text_secondary"
+                    android:textIsSelectable="true"
+                    android:textSize="11.5sp" />
+            </ScrollView>
+        </LinearLayout>
+
+        <!-- Fullscreen exit (v1.10): the ONLY chrome left while
+             fullscreen is on — a small floating button, bottom end,
+             that leaves fullscreen. A control, not a status line. -->
+        <ImageButton
+            android:id="@+id/br_fs_exit"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:layout_gravity="bottom|end"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="16dp"
+            android:background="@drawable/br_sheet_bg"
+            android:contentDescription="@string/br_fullscreen"
+            android:padding="11dp"
+            android:src="@drawable/ic_v_expand"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <!-- ================= User Agent (v1.22) =================
+         The ONE UA screen, opened from the toolbar's UA button
+         and from Home's Profiles section: the Current card, a
+         simple Category -> Brand -> Device picker with Apply
+         (the ProxyPulse website's UA Generator shape), the
+         My Device (default) reset row and Match UA to IP.
+         Nothing else lives here, and no UA control lives
+         anywhere else. With nothing picked, the browser uses
+         the phone's own device UA automatically. -->
+    <LinearLayout
+        android:id="@+id/br_uamgr"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/br_uamgr_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/br_back"
+                android:src="@drawable/ic_v_arrow_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/br_ua_manager"
+                android:textColor="@color/pp_text"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1"
+            android:fadingEdge="none"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingBottom="8dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/glass_card"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/br_ua_current"
+                        android:textColor="@color/pp_muted"
+                        android:textSize="11.5sp" />
+
+                    <TextView
+                        android:id="@+id/br_ua_status_name"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:text="@string/br_ua_default_name"
+                        android:textColor="@color/pp_text"
+                        android:textSize="16.5sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/br_ua_status_sub"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:text="@string/br_ua_default_sub"
+                        android:textColor="@color/pp_muted"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <TextView
+                    style="@style/PpSectionHeader"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:text="@string/br_category" />
+
+                <TextView
+                    android:id="@+id/br_ua_pick_category"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pp_input_bg"
+                    android:drawableEnd="@drawable/ic_v_chevron"
+                    android:padding="14dp"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15sp" />
+
+                <TextView
+                    style="@style/PpSectionHeader"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:text="@string/br_brand" />
+
+                <TextView
+                    android:id="@+id/br_ua_pick_brand"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pp_input_bg"
+                    android:drawableEnd="@drawable/ic_v_chevron"
+                    android:padding="14dp"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15sp" />
+
+                <TextView
+                    style="@style/PpSectionHeader"
+                    android:paddingStart="0dp"
+                    android:paddingEnd="0dp"
+                    android:text="@string/br_device" />
+
+                <TextView
+                    android:id="@+id/br_ua_pick_device"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/pp_input_bg"
+                    android:drawableEnd="@drawable/ic_v_chevron"
+                    android:padding="14dp"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/br_ua_apply_btn"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:background="@drawable/green_btn"
+                    android:gravity="center"
+                    android:paddingTop="15dp"
+                    android:paddingBottom="15dp"
+                    android:text="@string/br_apply"
+                    android:textColor="@color/primary_btn_text"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/br_ua_mydevice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="14dp"
+                    android:background="@drawable/row_press"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@string/br_ua_my_device"
+                        android:src="@drawable/ic_v_phone" />
+
+                    <TextView
+                        android:id="@+id/br_ua_mydevice_label"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:ellipsize="end"
+                        android:singleLine="true"
+                        android:textColor="@color/pp_text"
+                        android:textSize="15sp" />
+
+                    <TextView
+                        android:id="@+id/br_ua_mydevice_active"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="8dp"
+                        android:text="@string/br_active"
+                        android:textColor="@color/pp_state_on"
+                        android:textSize="13.5sp"
+                        android:textStyle="bold"
+                        android:visibility="gone" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@string/br_ua_my_device"
+                        android:src="@drawable/ic_v_chevron" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/br_ua_match"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/row_press"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="6dp"
+                    android:paddingTop="12dp"
+                    android:paddingBottom="12dp">
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:contentDescription="@string/br_match"
+                        android:src="@drawable/ic_v_target_light" />
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:layout_weight="1"
+                        android:text="@string/br_match"
+                        android:textColor="@color/pp_text"
+                        android:textSize="15sp" />
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:contentDescription="@string/br_match"
+                        android:src="@drawable/ic_v_chevron" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- ================= br_bookmarks ================= -->
+    <LinearLayout
+        android:id="@+id/br_bookmarks"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/br_bookmarks_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/br_back"
+                android:src="@drawable/ic_v_arrow_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/br_bookmarks"
+                android:textColor="@color/pp_text"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/br_bookmarks_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:text="@string/br_bookmarks_empty"
+            android:textColor="@color/pp_muted"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1"
+            android:fadingEdge="none"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/br_bookmark_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- ================= br_history ================= -->
+    <LinearLayout
+        android:id="@+id/br_history"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/br_history_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/br_back"
+                android:src="@drawable/ic_v_arrow_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/br_history"
+                android:textColor="@color/pp_text"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/br_history_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:text="@string/br_history_empty"
+            android:textColor="@color/pp_muted"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1"
+            android:fadingEdge="none"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/br_history_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+
+        <TextView
+            android:id="@+id/br_history_clear"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/glass_btn"
+            android:gravity="center"
+            android:paddingTop="14dp"
+            android:paddingBottom="14dp"
+            android:text="@string/br_clear_history"
+            android:textColor="@color/pp_text"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- ================= br_saved ================= -->
+    <LinearLayout
+        android:id="@+id/br_saved"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/br_saved_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/br_back"
+                android:src="@drawable/ic_v_arrow_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/br_saved_pages"
+                android:textColor="@color/pp_text"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/br_saved_empty"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:gravity="center"
+            android:text="@string/br_saved_pages_empty"
+            android:textColor="@color/pp_muted"
+            android:textSize="14sp"
+            android:visibility="gone" />
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="14dp"
+            android:layout_weight="1"
+            android:fadingEdge="none"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:id="@+id/br_saved_list"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+        </ScrollView>
+    </LinearLayout>
+
+    <!-- ================= Browser settings ================= -->
+    <LinearLayout
+        android:id="@+id/br_bsettings"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:paddingStart="16dp"
+        android:paddingEnd="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="12dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageButton
+                android:id="@+id/br_bsettings_back"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="?android:attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/br_back"
+                android:src="@drawable/ic_v_arrow_back" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="@string/br_settings_title"
+                android:textColor="@color/pp_text"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <ScrollView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="6dp"
+            android:layout_weight="1"
+            android:fadingEdge="none"
+            android:overScrollMode="never"
+            android:scrollbars="none">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <!-- Default home page (v1.11): the ONE place this setting
+             lives. Shows the current selection; tap opens the
+             preset/custom picker (BrowserFragment.pickHomePage). -->
+        <LinearLayout
+            android:id="@+id/br_set_home_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/row_press"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/br_set_home"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:id="@+id/br_set_home_val"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:textColor="@color/pp_brand_text"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:contentDescription="@string/br_set_home"
+                android:src="@drawable/ic_v_chevron" />
+        </LinearLayout>
+
+        <View style="@style/PpRowSeparator" />
+
+<LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/br_set_gestures"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/br_set_gestures_sub"
+                    android:textColor="@color/pp_muted"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/br_set_gestures_sw"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:showText="false"
+                android:thumb="@drawable/pp_switch_thumb"
+                android:track="@drawable/pp_switch_track" />
+        </LinearLayout>
+
+                <!-- Gesture assignments: rows are built in code —
+                     gesture name, current action, tap to reassign. -->
+                <LinearLayout
+                    android:id="@+id/br_gesture_list"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <View style="@style/PpRowSeparator" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/br_night"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/br_set_night_sub"
+                    android:textColor="@color/pp_muted"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/br_set_night_sw"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:showText="false"
+                android:thumb="@drawable/pp_switch_thumb"
+                android:track="@drawable/pp_switch_track" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/br_set_autohide"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/br_set_autohide_sub"
+                    android:textColor="@color/pp_muted"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/br_set_autohide_sw"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:showText="false"
+                android:thumb="@drawable/pp_switch_thumb"
+                android:track="@drawable/pp_switch_track" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingTop="13dp"
+            android:paddingBottom="13dp">
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/br_set_volume"
+                    android:textColor="@color/pp_text"
+                    android:textSize="15.5sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="3dp"
+                    android:text="@string/br_set_volume_sub"
+                    android:textColor="@color/pp_muted"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+
+            <Switch
+                android:id="@+id/br_set_volume_sw"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:showText="false"
+                android:thumb="@drawable/pp_switch_thumb"
+                android:track="@drawable/pp_switch_track" />
+        </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/br_set_textsize_row"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:background="@drawable/row_press"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingTop="13dp"
+                    android:paddingBottom="13dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/br_set_textsize"
+                        android:textColor="@color/pp_text"
+                        android:textSize="15.5sp" />
+
+                    <TextView
+                        android:id="@+id/br_set_textsize_val"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="100%"
+                        android:textColor="@color/pp_brand_text"
+                        android:textSize="14.5sp"
+                        android:textStyle="bold" />
+                </LinearLayout>
+            </LinearLayout>
+        </ScrollView>
+    </LinearLayout>
+</FrameLayout>

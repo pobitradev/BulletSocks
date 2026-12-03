@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Scanner corner bracket (top-left), 24dp grid, bold green stroke.
-     The other three corners are this drawable rotated in the layout. -->
+<!-- QR viewfinder corner bracket (scanner frame element). v1.14
+     Astryx redesign: the brackets are now the ONLY frame marks (no
+     full border), in fixed soft white — the camera screen is dark
+     in both themes, so the stroke no longer follows pp_text
+     (black in Day mode). The arc radius (~5 units on the 24 grid,
+     ≈11dp at the 54dp display size) echoes the app's 12dp corner
+     language; stroke weight matches the icon family. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
@@ -8,8 +13,8 @@
     android:viewportHeight="24">
     <path
         android:fillColor="#00000000"
-        android:pathData="M2.5,11.5 L2.5,7 C2.5,4.5 4.5,2.5 7,2.5 L11.5,2.5"
-        android:strokeWidth="3"
-        android:strokeColor="#FF2E7CF6"
+        android:pathData="M2.5,12 L2.5,7.5 C2.5,4.8 4.8,2.5 7.5,2.5 L12,2.5"
+        android:strokeWidth="2.4"
+        android:strokeColor="#F5F5F5"
         android:strokeLineCap="round" />
 </vector>

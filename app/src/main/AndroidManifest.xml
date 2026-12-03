@@ -5,6 +5,12 @@
     tools:ignore="GoogleAppIndexingWarning,UnusedAttribute">
 
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Browser downloads + full-page screenshots write to the
+         public Downloads/Pictures folders; on Android 9 and older
+         that needs this permission (scoped to those versions —
+         Android 10+ goes through MediaStore/DownloadManager). -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28"/>
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <!-- Needed on Android 11+ so the "Apps without proxy" picker can list all installed apps -->
@@ -12,6 +18,17 @@
     <!-- QR scanner; the camera is optional hardware for the app as a whole -->
     <uses-permission android:name="android.permission.CAMERA"/>
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
+
+    <!-- Package visibility (Android 11+): the browser's "My Device"
+         UA preset reads the installed Chrome / Instagram / Facebook
+         versions via PackageManager. QUERY_ALL_PACKAGES above already
+         covers it; these declarations keep the intent explicit and
+         scoped to exactly the three packages read. -->
+    <queries>
+        <package android:name="com.android.chrome"/>
+        <package android:name="com.instagram.android"/>
+        <package android:name="com.facebook.katana"/>
+    </queries>
 
     <application
         android:allowBackup="true"
@@ -58,6 +75,7 @@
                 <action android:name="android.intent.action.BOOT_COMPLETED"/>
             </intent-filter>
         </receiver>
+
     </application>
 
 </manifest>

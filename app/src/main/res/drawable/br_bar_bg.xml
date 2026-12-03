@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Browser chrome bar (v1.11 Astryx): flat surface fill — the
+     slim address bar and bottom toolbar sit one neutral step above
+     the page background. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/pp_surface" />
+</shape>

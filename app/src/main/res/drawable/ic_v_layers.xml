@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Profiles / layers icon, 24dp grid, 2dp stroke. -->
+<!-- Material Icons (Apache 2.0) path data, v1.12 icon pass: one filled family on the 24dp grid, Astryx theme-token tint. Source glyph: layers. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00000000"
-        android:pathData="M12,3.6 L20.8,8.2 L12,12.8 L3.2,8.2 Z M3.6,13.2 L12,17.6 L20.4,13.2 M3.6,17.2 L12,21.6 L20.4,17.2"
-        android:strokeWidth="2"
-        android:strokeColor="#FFEAF2FF"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round" />
+        android:fillColor="@color/pp_text"
+        android:pathData="m11.99 18.54-7.37-5.73L3 14.07l9 7 9-7-1.63-1.27-7.38 5.74zM12 16l7.36-5.73L21 9l-9-7-9 7 1.63 1.27L12 16z" />
 </vector>

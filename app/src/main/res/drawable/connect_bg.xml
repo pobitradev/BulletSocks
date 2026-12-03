@@ -1,60 +1,36 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Big connect button: glass ring when off (state_selected=false),
-     filled GREEN when connected (mod12: connection-state colour is
-     meaning, not brand — green fill = connected, readable at a glance;
-     the blue brand palette stays everywhere else). mod10: the
-     connected state used to fake a glow with an offset slab layer
-     (top/bottom shifted 6dp), which read as a hard chunky shadow
-     under the button on device. The connected state is ONE clean
-     full-size oval — a soft, even finish with no offset shadow.
-     mod13: the DISCONNECTED state now reads as disconnected from the
-     button itself — the ring turns red (pp_state_off, the pp_red
-     family) and a faint translucent-red radial halo hugs the ring.
-     NOT a red button: the fill stays the dark navy glass and the
-     power glyph is untouched. The halo lives inside the button's own
-     bounds as the bottom layer of a layer-list; the glass disc sits
-     inset 5dp on top of it so the glow shows as a soft rim of light
-     around the edge, fading to transparent at the bounds. -->
+<!-- Big connect button (v1.11 Astryx clothing; v1.13 luminous
+     rework): connection-state colour is MEANING, not brand.
+     Connected (state_selected=true): NO longer a flat bold disc —
+     a radial gradient, bright core (state_on_light) easing
+     through state_on to a deeper rim (state_on_deep), so the disc
+     itself reads lit-from-within; the diffused halo around it
+     lives in connect_glow, on its own larger layer behind the
+     button. Disconnected: a flat surface disc with a 2dp red
+     ring — the red halo is likewise connect_glow's job now (the
+     v1.11 in-bounds radial is gone). The power glyph is
+     untouched. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_selected="true">
         <shape android:shape="oval">
             <gradient
                 android:type="radial"
-                android:gradientRadius="70dp"
+                android:gradientRadius="58dp"
                 android:startColor="@color/pp_state_on_light"
+                android:centerColor="@color/pp_state_on"
                 android:endColor="@color/pp_state_on_deep" />
             <stroke android:width="1dp" android:color="@color/pp_state_on_rim" />
         </shape>
     </item>
     <item>
         <layer-list>
-            <!-- Soft red halo: transparent at the centre, a faint red
-                 band mid-radius, transparent again at the very edge —
-                 only the band between the inset glass disc and the
-                 button bounds is visible, as a light glow. -->
-            <item>
-                <shape android:shape="oval">
-                    <gradient
-                        android:type="radial"
-                        android:gradientRadius="58dp"
-                        android:startColor="#00E5484D"
-                        android:centerColor="@color/pp_state_off_glow"
-                        android:endColor="#00E5484D" />
-                </shape>
-            </item>
-            <!-- The glass disc itself: unchanged dark navy fill,
-                 ring now red instead of blue. -->
             <item
                 android:left="5dp"
                 android:top="5dp"
                 android:right="5dp"
                 android:bottom="5dp">
                 <shape android:shape="oval">
-                    <gradient
-                        android:type="radial"
-                        android:gradientRadius="65dp"
-                        android:startColor="#182C52"
-                        android:endColor="#060F24" />
+                    <solid android:color="@color/pp_surface" />
                     <stroke android:width="2dp" android:color="@color/pp_state_off" />
                 </shape>
             </item>

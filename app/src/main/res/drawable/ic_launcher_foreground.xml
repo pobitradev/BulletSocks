@@ -3,19 +3,28 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-  <!-- ProxyPulse mark: vivid-blue shield outline, pulse line through it.
-       Mirrors tools/gen_launcher_icon.py so PNG and adaptive icons match. -->
+  <!-- BulletSocks mark, launcher Option D (v1.13, confirmed):
+       white shield OUTLINE, vivid-green pulse line through it
+       whose centre peak carries a small bullet tip — drawn as
+       vectors (the AI reference image is NOT embedded). The mark
+       sits inside the adaptive safe zone; the background layer
+       (@color/ic_launcher_background, #1B1B1B) shows through the
+       transparent shield interior. Mirrors icon-src/
+       launcher_option_d.svg so PNG and adaptive icons match. -->
   <path
-      android:fillColor="#FF0A1D3F"
-      android:pathData="M54,25 L79,32 L79,52 C79,66 69,77 54,84 C39,77 29,66 29,52 L29,32 Z"
-      android:strokeWidth="3.2"
-      android:strokeColor="#FF2E7CF6"
+      android:fillColor="#00000000"
+      android:pathData="M54,24 C64,30 72,33 82,35 L82,52 C82,68 72,79 54,86 C36,79 26,68 26,52 L26,35 C36,33 44,30 54,24 Z"
+      android:strokeWidth="5"
+      android:strokeColor="#FFFFFFFF"
       android:strokeLineJoin="round"/>
   <path
       android:fillColor="#00000000"
-      android:pathData="M37,54 L46,54 L51,45 L57,63 L62,54 L71,54"
-      android:strokeWidth="3.4"
-      android:strokeColor="#FFEAF2FF"
+      android:pathData="M26,57 L43,57 L48,63.5 L54,45 L59.5,65 L63,57 L82,57"
+      android:strokeWidth="4.2"
+      android:strokeColor="#FF00E07F"
       android:strokeLineCap="round"
       android:strokeLineJoin="round"/>
+  <path
+      android:fillColor="#FF00E07F"
+      android:pathData="M54,33 C56.2,36 57.2,38.8 57.2,42 L57.2,44.2 C57.2,44.8 56.8,45.2 56.2,45.2 L51.8,45.2 C51.2,45.2 50.8,44.8 50.8,44.2 L50.8,42 C50.8,38.8 51.8,36 54,33 Z"/>
 </vector>

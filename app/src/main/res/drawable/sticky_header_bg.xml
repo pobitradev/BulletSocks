@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.21: the sticky Home header's skin — the Astryx surface at
+     near-full opacity (pp_surface_sticky), flat. Content scrolls
+     UNDER the pinned header; the subtle 1px bottom bezel is a
+     sibling View in home.xml, and the soft shadow is the header's
+     own elevation, raised by HomeFragment only while scrolled. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="@color/pp_surface_sticky" />
+</shape>

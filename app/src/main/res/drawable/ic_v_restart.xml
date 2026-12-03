@@ -1,15 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Restart (power) glyph for the Home header button, 24dp grid — same
-     stroke grammar as the neighbouring QR icon (pp_text, 2dp, round caps). -->
+<!-- Material Icons (Apache 2.0) path data, v1.12 icon pass: one filled family on the 24dp grid, Astryx theme-token tint. Source glyph: restart_alt. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
     android:viewportWidth="24"
     android:viewportHeight="24">
     <path
-        android:fillColor="#00000000"
-        android:pathData="M12,3.4 L12,10.2 M6.9,6.4 a7.6,7.6 0 1,0 10.2,0"
-        android:strokeWidth="2"
-        android:strokeColor="#FFEAF2FF"
-        android:strokeLineCap="round" />
+        android:fillColor="@color/pp_text"
+        android:pathData="M12 5V2L8 6l4 4V7c3.31 0 6 2.69 6 6 0 2.97-2.17 5.43-5 5.91v2.02c3.95-.49 7-3.85 7-7.93 0-4.42-3.58-8-8-8zm-6 8c0-1.65.67-3.15 1.76-4.24L6.34 7.34A8.014 8.014 0 0 0 4 13c0 4.08 3.05 7.44 7 7.93v-2.02c-2.83-.48-5-2.94-5-5.91z" />
 </vector>

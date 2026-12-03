@@ -1,47 +1,97 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- BulletSocks palette (mod11 deep-blue liquid-glass re-skin).
-     Presentation only: deep-navy neutrals, blue brand, vivid-blue CTA
-     with a cyan gradient partner. Token names unchanged from the old
-     deep-sea/emerald palette — only values moved. mod12 adds the
-     connection-state tokens at the bottom: state colours are meaning,
-     not brand. -->
+<!-- BulletSocks palette — v1.11 Astryx reskin (LIGHT / Day values).
+     The token VALUES are the ProxyPulse website's Meta Astryx
+     theme-neutral tokens (styles.css v6.22, :root[data-theme="light"]),
+     re-expressed under this app's existing pp_* token names so every
+     layout keeps working: flat neutrals (body #F1F1F1, surface white,
+     raised #F1F1F1, inset #E2E2E2), black-8% bezel lines, Figtree,
+     muted-tint badges, flat neutral selection pill. Vivid green
+     (#00C96F day-paired) stays reserved for Valid/connected state
+     meanings and for primary-button TEXT + border only — never a
+     filled action slab (v1.16) — Pobitra's logical colour rule.
+     The DARK (default) values live in values-night/colors.xml; the
+     Day/Night choice is app-controlled (see util/ThemeStore), not
+     system-driven. -->
 <resources>
-    <color name="pp_bg">#04091A</color>
-    <color name="pp_surface">#071530</color>
-    <color name="pp_subcard">#0A1D3F</color>
-    <color name="pp_inner">#0E2650</color>
-    <color name="pp_line">#17EAF2FF</color>
-    <!-- Glass rim gradient stops (mod9 border refinement): one shared rim
-         treatment for every glass surface — brightest at the top edge like
-         real glass, fading to near-invisible at the bottom. Re-tinted to
-         a cool blue-white in mod11. -->
-    <color name="pp_rim_top">#40EAF2FF</color>
-    <color name="pp_rim_mid">#1CEAF2FF</color>
-    <color name="pp_rim_bottom">#0AEAF2FF</color>
-    <color name="pp_rim_top_pressed">#59EAF2FF</color>
-    <color name="pp_rim_mid_pressed">#2EEAF2FF</color>
-    <color name="pp_rim_bottom_pressed">#14EAF2FF</color>
-    <color name="pp_text">#EAF2FF</color>
-    <color name="pp_text_secondary">#A3B8D8</color>
-    <color name="pp_muted">#7186A8</color>
-    <color name="pp_brand">#2E7CF6</color>
-    <color name="pp_brand_text">#38BDF8</color>
-    <color name="pp_cta">#2E7CF6</color>
-    <color name="pp_cta_pressed">#38BDF8</color>
-    <color name="pp_cta_ink">#04122E</color>
-    <color name="pp_cta_glow">#4D2E7CF6</color>
-    <color name="pp_red">#E5484D</color>
-    <!-- Connection-STATE semantics (mod12): red = not connected,
-         green = connected — status text, session timer, status dot
-         and the filled connect button — so the state reads at a
-         glance inside the blue brand palette. -->
-    <color name="pp_state_on">#00E07F</color>
-    <color name="pp_state_on_light">#3BF0A0</color>
-    <color name="pp_state_on_deep">#00C96F</color>
-    <color name="pp_state_on_rim">#8CFFC9</color>
-    <!-- Disconnected-state tokens (mod13): the off-state connect ring
-         turns red with a faint red halo, so the button itself reads
-         "not connected" — the fill stays dark navy glass. -->
-    <color name="pp_state_off">#E5484D</color>
-    <color name="pp_state_off_glow">#38E5484D</color>
+    <color name="pp_bg">#F1F1F1</color>
+    <color name="pp_surface">#FFFFFF</color>
+    <!-- v1.21: sticky Home header surface — pp_surface at ~98%
+         opacity, so content scrolling beneath the pinned header
+         tints it only a whisper (no backdrop blur). -->
+    <color name="pp_surface_sticky">#FAFFFFFF</color>
+    <color name="pp_subcard">#F1F1F1</color>
+    <color name="pp_inner">#E2E2E2</color>
+    <color name="pp_line">#14000000</color>
+    <color name="pp_line_soft">#0D000000</color>
+    <!-- Bezel stops: kept for the few drawables that still reference them. -->
+    <color name="pp_rim_top">#14000000</color>
+    <color name="pp_rim_mid">#0D000000</color>
+    <color name="pp_rim_bottom">#08000000</color>
+    <color name="pp_rim_top_pressed">#1F000000</color>
+    <color name="pp_rim_mid_pressed">#14000000</color>
+    <color name="pp_rim_bottom_pressed">#0D000000</color>
+    <color name="pp_text">#000000</color>
+    <color name="pp_text_secondary">#474747</color>
+    <color name="pp_muted">#6A6A6A</color>
+    <!-- Astryx monochrome accent (near-black in light mode): focus,
+         hovers, spinners — NOT a brand colour. -->
+    <color name="pp_brand">#1B1B1B</color>
+    <!-- Astryx info blue: links and informational text only. -->
+    <color name="pp_brand_text">#0074E2</color>
+    <!-- The one vivid green: primary action + Valid/connected. -->
+    <color name="pp_cta">#00C96F</color>
+    <color name="pp_cta_pressed">#07D677</color>
+    <!-- v1.16 primary-button treatment: NO vivid fill any more —
+         the button is white surface + muted-green-tint border +
+         green text (see drawable/green_btn.xml). On white, pp_cta
+         itself is too pale to read as 16sp text, so the text token
+         is a deepened shade of the same vivid green; the borders
+         are pp_cta at reduced alpha (a muted tint, not a slab). -->
+    <color name="pp_btn_text">#00A35C</color>
+    <color name="pp_btn_border">#6600C96F</color>
+    <color name="pp_btn_border_pressed">#9900C96F</color>
+    <color name="pp_cta_ink">#02120A</color>
+    <color name="pp_cta_glow">#5200B969</color>
+    <color name="pp_red">#C9303A</color>
+    <!-- Connection-STATE semantics: green = connected / primary,
+         red = not connected. Meaning, not brand. -->
+    <color name="pp_state_on">#00C96F</color>
+    <color name="pp_state_on_light">#07D677</color>
+    <color name="pp_state_on_deep">#00B368</color>
+    <color name="pp_state_on_rim">#FF00C96F</color>
+    <color name="pp_state_off">#C9303A</color>
+    <color name="pp_state_off_glow">#24C9303A</color>
+    <!-- v1.13 Home glow steps: soft diffused halo around the
+         connect circle (centre -> mid -> transparent hue). -->
+    <color name="pp_state_on_glow1">#6B00C96F</color>
+    <color name="pp_state_on_glow2">#2900C96F</color>
+    <color name="pp_state_on_glow0">#0000C96F</color>
+    <color name="pp_state_off_glow1">#6BC9303A</color>
+    <color name="pp_state_off_glow0">#00C9303A</color>
+    <!-- Astryx status hues (the site's pos/low/amber/red tokens). -->
+    <color name="pp_pos">#198100</color>
+    <color name="pp_low">#58760A</color>
+    <color name="pp_amber">#96690B</color>
+    <!-- Muted-tint badge pairs (the site's tint tokens): tinted fill + strong
+         same-hue text, no border. -->
+    <color name="pp_tint_green_bg">#E2EFE0</color>
+    <color name="pp_tint_green_tx">#198100</color>
+    <color name="pp_tint_blue_bg">#E0EBFB</color>
+    <color name="pp_tint_blue_tx">#0074E2</color>
+    <color name="pp_tint_red_bg">#F9E4E2</color>
+    <color name="pp_tint_red_tx">#C9303A</color>
+    <color name="pp_tint_amber_bg">#FBF0CB</color>
+    <color name="pp_tint_amber_tx">#8A5C07</color>
+    <color name="pp_tint_lime_bg">#EDF2D8</color>
+    <color name="pp_tint_lime_tx">#58760A</color>
+    <color name="pp_tint_gray_bg">#ECECEC</color>
+    <color name="pp_tint_gray_tx">#474747</color>
+    <!-- Burgundy selection accent (the site's sel tokens): multi-toggle chips. -->
+    <color name="pp_sel_bg">#21122B48</color>
+    <color name="pp_sel_text">#7A1D30</color>
+    <color name="pp_sel_border">#7A7A1D30</color>
+    <!-- Flat neutral selection pill (the site's pick token): raised surface. -->
+    <color name="pp_pick">#FFFFFF</color>
+    <color name="pp_pick_ink">#000000</color>
+    <color name="pp_focus">#730074E2</color>
 </resources>

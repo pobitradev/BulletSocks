@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text colour for @drawable/green_btn primary buttons (v1.16):
+     vivid green (pp_btn_text) while enabled, muted grey when the
+     button is disabled/busy — the text half of the no-alpha-hack
+     disabled state. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/pp_muted" />
+    <item android:color="@color/pp_btn_text" />
+</selector>

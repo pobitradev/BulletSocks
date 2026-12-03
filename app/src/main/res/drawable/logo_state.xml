@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.13: Home header logo by connection state — green mark
+     when connected, red when not. HomeFragment drives the
+     selected state alongside the connect button's. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_selected="true" android:drawable="@drawable/ic_v_logo_on" />
+    <item android:drawable="@drawable/ic_v_logo_off" />
+</selector>

@@ -119,7 +119,19 @@ public class Utility {
                 .putExtra(INTENT_ROUTE, profile.getRoute())
                 .putExtra(INTENT_DNS, profile.getDns())
                 .putExtra(INTENT_DNS_PORT, profile.getDnsPort())
-                .putExtra(INTENT_PER_APP, profile.isPerApp())
+                // v1.21: per-app bypass mode is now ALWAYS on (the
+                // Home ON/OFF switch is removed at Pobitra's order).
+                // The engine's configure() treats bypass mode with
+                // an EMPTY list exactly like per-app off — it
+                // disallows only this app itself, so every other app
+                // rides the tunnel — and with a non-empty list it
+                // additionally disallows the picked apps. So forcing
+                // the mode here yields precisely the user rule with
+                // no engine change: no apps picked -> everything
+                // through the proxy; apps picked -> those bypass,
+                // everything else through. The profile's stored
+                // per-app flag is vestigial from here on.
+                .putExtra(INTENT_PER_APP, true)
                 .putExtra(INTENT_IPV6_PROXY, profile.hasIPv6());
 
         if (profile.isUserPw()) {
@@ -127,13 +139,11 @@ public class Utility {
                     .putExtra(INTENT_PASSWORD, profile.getPassword());
         }
 
-        if (profile.isPerApp()) {
-            // Mod: per-app always uses bypass semantics -- apps picked in
-            // "Apps without proxy" are excluded from the VPN, everything
-            // else goes through the proxy. There is no whitelist mode.
-            i.putExtra(INTENT_APP_BYPASS, true)
-                    .putExtra(INTENT_APP_LIST, profile.getAppList().split("\n"));
-        }
+        // Mod: per-app always uses bypass semantics -- apps picked in
+        // "Apps without proxy" are excluded from the VPN, everything
+        // else goes through the proxy. There is no whitelist mode.
+        i.putExtra(INTENT_APP_BYPASS, true)
+                .putExtra(INTENT_APP_LIST, profile.getAppList().split("\n"));
 
         if (profile.hasUDP()) {
             i.putExtra(INTENT_UDP_GW, profile.getUDPGW());

@@ -19,7 +19,7 @@
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="#A604091A" />
+            android:background="#A6000000" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -30,29 +30,33 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="#A604091A" />
+                android:background="#A6000000" />
 
             <FrameLayout
                 android:id="@+id/scan_frame"
                 android:layout_width="264dp"
                 android:layout_height="264dp">
 
-                <!-- faint full-frame outline under the brackets -->
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:background="@drawable/pp_scan_frame" />
+                <!-- v1.14 Astryx redesign: NO full-frame border any
+                     more (the old pp_scan_frame drew a plain green
+                     rounded rectangle — Pobitra: "বাউন্ডারি সবুজ
+                     দিছো না, দেখতে ভালো লাগতেছে না"). The frame is
+                     marked by the soft-white corner brackets ONLY,
+                     over the dark scrim. -->
 
-                <!-- animated sweep beam (translationY driven from code) -->
+                <!-- animated sweep beam (translationY driven from
+                     code) — v1.14: thinner (2dp) and softer -->
                 <View
                     android:id="@+id/qr_sweep"
                     android:layout_width="match_parent"
-                    android:layout_height="4dp"
+                    android:layout_height="2dp"
                     android:layout_marginStart="14dp"
                     android:layout_marginEnd="14dp"
                     android:background="@drawable/sweep_line" />
 
-                <!-- prominent L-shaped corner brackets (one PNG, rotated) -->
+                <!-- L-shaped corner brackets ONLY (one vector,
+                     rotated) — v1.14: soft white, arc radius in
+                     the app's 12dp language -->
                 <ImageView
                     android:layout_width="54dp"
                     android:layout_height="54dp"
@@ -89,24 +93,31 @@
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
                 android:layout_weight="1"
-                android:background="#A604091A" />
+                android:background="#A6000000" />
         </LinearLayout>
 
         <View
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:background="#A604091A" />
+            android:background="#A6000000" />
     </LinearLayout>
 
+    <!-- v1.14: the caption sits on the same dark scrim strip in
+         the app's typography, in fixed soft white — the camera
+         screen is dark in BOTH themes (v1.11 note), so the text
+         must not follow the theme's pp_text (black in Day mode).
+         QrScanActivity swaps in the text-mode caption when the
+         browser launched the scan. -->
     <TextView
+        android:id="@+id/qr_hint"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom"
-        android:background="#D904091A"
+        android:background="#D9000000"
         android:gravity="center"
         android:padding="14dp"
         android:text="@string/qr_scan_hint"
-        android:textColor="@color/pp_text"
+        android:textColor="#F5F5F5"
         android:textSize="15sp" />
 </FrameLayout>

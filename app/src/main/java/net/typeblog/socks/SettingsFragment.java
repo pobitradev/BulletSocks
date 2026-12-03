@@ -14,6 +14,7 @@ import android.widget.Switch;
 import android.widget.TextView;
 
 import net.typeblog.socks.util.Profile;
+import net.typeblog.socks.util.ThemeStore;
 import net.typeblog.socks.util.ProfileManager;
 
 /**
@@ -25,7 +26,8 @@ import net.typeblog.socks.util.ProfileManager;
  * proxy card, the per-app switch and the Apps-without-proxy entry live
  * on Home, connecting is owned by the Home connect button, QR scanning
  * lives on Home only (mod8: this screen's action bar carries no actions
- * at all), and profile management lives in {@link ProfilesFragment} —
+ * at all), and profile management lives in Home's collapsible
+ * Profiles section (v1.15; the Profiles tab is gone) —
  * every option in exactly one place.
  *
  * Pure front-end: every value is read from and written to the current
@@ -37,6 +39,7 @@ public class SettingsFragment extends Fragment {
     private Profile mProfile;
 
     private TextView mValRoute, mValDns, mValDnsPort, mValUdpGw, mValVersion;
+    private TextView mSegThemeDark, mSegThemeLight;
     private Switch mSwAuto, mSwUdp, mSwIpv6;
     private View mRowUdpGw;
 
@@ -58,6 +61,8 @@ public class SettingsFragment extends Fragment {
         mValUdpGw = root.findViewById(R.id.val_udpgw);
         mValVersion = root.findViewById(R.id.val_version);
         mSwAuto = root.findViewById(R.id.sw_auto);
+        mSegThemeDark = root.findViewById(R.id.seg_theme_dark);
+        mSegThemeLight = root.findViewById(R.id.seg_theme_light);
         mSwUdp = root.findViewById(R.id.sw_udp);
         mSwIpv6 = root.findViewById(R.id.sw_ipv6);
         mRowUdpGw = root.findViewById(R.id.row_udpgw);
@@ -70,6 +75,19 @@ public class SettingsFragment extends Fragment {
         // Same Profile key Home's quick toggle used to write (mod10 move).
         mSwAuto.setOnCheckedChangeListener((b, checked) ->
                 mProfile.setAutoConnect(checked));
+        // v1.16: the app's one theme setting (Appearance group) is
+        // a two-segment Dark | Light control — the same single
+        // ThemeStore value the Home header's one-tap toggle flips
+        // (MODE_SYSTEM and the picker dialog are gone). Tapping a
+        // segment switches through ThemeTransition (animated
+        // spread from the tapped segment).
+        refreshThemeSegments();
+        mSegThemeDark.setOnClickListener(v ->
+                net.typeblog.socks.util.ThemeTransition.switchMode(
+                        getActivity(), ThemeStore.MODE_DARK, v));
+        mSegThemeLight.setOnClickListener(v ->
+                net.typeblog.socks.util.ThemeTransition.switchMode(
+                        getActivity(), ThemeStore.MODE_LIGHT, v));
         mSwUdp.setOnCheckedChangeListener((b, checked) -> {
             mProfile.setHasUDP(checked);
             applyDependencies();
@@ -118,7 +136,32 @@ public class SettingsFragment extends Fragment {
         mSwAuto.setChecked(mProfile.autoConnect());
         mSwUdp.setChecked(mProfile.hasUDP());
         mSwIpv6.setChecked(mProfile.hasIPv6());
+        refreshThemeSegments();
         applyDependencies();
+    }
+
+    // ------------------------------------------------------------ theme
+
+    /** v1.16: paint the Appearance segmented control from the
+     *  current ThemeStore mode — the active segment gets the flat
+     *  neutral "pick" surface (pill_on) with pick-ink text, the
+     *  inactive one stays transparent with muted text. Selection
+     *  is structure, not colour (Astryx rule). */
+    private void refreshThemeSegments() {
+        if (mSegThemeDark == null || mSegThemeLight == null
+                || getActivity() == null) {
+            return;
+        }
+        boolean light = ThemeStore.getMode(getActivity())
+                == ThemeStore.MODE_LIGHT;
+        paintSegment(mSegThemeDark, !light);
+        paintSegment(mSegThemeLight, light);
+    }
+
+    private void paintSegment(TextView seg, boolean active) {
+        seg.setBackgroundResource(active ? R.drawable.pill_on : 0);
+        seg.setTextColor(getResources().getColor(active
+                ? R.color.pp_pick_ink : R.color.pp_muted));
     }
 
     private void applyDependencies() {
@@ -215,7 +258,11 @@ public class SettingsFragment extends Fragment {
                         return;
                     }
                     try {
-                        mProfile.setDnsPort(Integer.parseInt(text));
+                        int port = Integer.parseInt(text);
+                        if (port < 1 || port > 65535) {
+                            return;
+                        }
+                        mProfile.setDnsPort(port);
                     } catch (NumberFormatException ignored) {
                         return;
                     }

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Instagram brand glyph redrawn to the v1.12 grid rules (evenOdd frame + lens rings + dot), Astryx theme-token tint. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="@color/pp_text"
+        android:fillType="evenOdd"
+        android:pathData="M8,3 h8 a5,5 0 0 1 5,5 v8 a5,5 0 0 1 -5,5 h-8 a5,5 0 0 1 -5,-5 v-8 a5,5 0 0 1 5,-5 Z M8.4,5 h7.2 a3.4,3.4 0 0 1 3.4,3.4 v7.2 a3.4,3.4 0 0 1 -3.4,3.4 h-7.2 a3.4,3.4 0 0 1 -3.4,-3.4 v-7.2 a3.4,3.4 0 0 1 3.4,-3.4 Z M7.6,12 a4.4,4.4 0 1,0 8.8,0 a4.4,4.4 0 1,0 -8.8,0 Z M9.3,12 a2.7,2.7 0 1,0 5.4,0 a2.7,2.7 0 1,0 -5.4,0 Z M15.900000000000002,6.9 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0 Z" />
+</vector>

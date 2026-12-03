@@ -157,8 +157,13 @@ public class IpDetailsFragment extends Fragment {
             return;
         }
         mBusy = true;
+        // The busy state is green_btn's own disabled state
+        // (v1.15: neutral pp_inner fill replaced the old
+        // setAlpha(0.55f) fake; v1.16: the whole primary treatment
+        // is surface + green-tint border + green text, and the
+        // disabled state additionally mutes the label via the
+        // primary_btn_text selector — still no alpha hacks).
         mCheckBtn.setEnabled(false);
-        mCheckBtn.setAlpha(0.55f);
         mError.setVisibility(View.GONE);
         mResultCard.setVisibility(View.GONE);
         mLoading.setVisibility(View.VISIBLE);
@@ -217,7 +222,6 @@ public class IpDetailsFragment extends Fragment {
             return;
         }
         mCheckBtn.setEnabled(true);
-        mCheckBtn.setAlpha(1.0f);
         mLoading.setVisibility(View.GONE);
 
         if (failure != null || body == null) {
@@ -257,13 +261,13 @@ public class IpDetailsFragment extends Fragment {
         Integer score = intOrNull(o, "score");
         if (score != null) {
             mScore.setText(String.valueOf(score));
-            mScore.setTextColor(scoreColor(score));
+            mScore.setTextColor(scoreColor(getResources(), score));
             String src = str(o, "scoreSource");
             mScoreSrc.setText(src != null
                     ? getString(R.string.ipd_score_source, src) : "");
             String risk = str(o, "scoreRisk");
             mScoreRisk.setText(risk != null ? capitalize(risk) + " risk" : "");
-            mScoreRisk.setTextColor(scoreColor(score));
+            mScoreRisk.setTextColor(scoreColor(getResources(), score));
             mSummary.add(new String[]{getString(R.string.ipd_fraud_score),
                     score + (risk != null ? " (" + risk + ")" : "")});
         } else {
@@ -434,12 +438,14 @@ public class IpDetailsFragment extends Fragment {
 
     // ------------------------------------------------------------ helpers
 
-    /** Same thresholds as the ProxyPulse web checker's score colours. */
-    private static int scoreColor(int score) {
-        if (score <= 10) return Color.parseColor("#4CC38A");
-        if (score <= 30) return Color.parseColor("#A3C14A");
-        if (score <= 60) return Color.parseColor("#D9A441");
-        return Color.parseColor("#E5484D");
+    /** Same thresholds as the ProxyPulse web checker's score colours;
+     *  v1.11: the hues are the site's Astryx status tokens, resolved
+     *  per Day/Night theme. */
+    private static int scoreColor(android.content.res.Resources res, int score) {
+        if (score <= 10) return res.getColor(R.color.pp_pos);
+        if (score <= 30) return res.getColor(R.color.pp_low);
+        if (score <= 60) return res.getColor(R.color.pp_amber);
+        return res.getColor(R.color.pp_red);
     }
 
     private static String str(JSONObject o, String key) {

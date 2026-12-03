@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tab-count badge on the toolbar Tabs button (v1.11): a muted
+     gray tint pill with strong gray text (set in the layout) — the
+     count is information, not a state, so no vivid colour. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/pp_tint_gray_bg" />
+    <corners android:radius="8dp" />
+</shape>

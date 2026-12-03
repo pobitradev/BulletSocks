@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Row press feedback inside glass cards: a soft light wash. -->
+<!-- Row press feedback (v1.11): a soft neutral wash (the site's
+     line-soft tone) — no colour meaning, just touch feedback. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
-            <solid android:color="#1FEAF2FF" />
+            <solid android:color="@color/pp_line_soft" />
         </shape>
     </item>
     <item>
